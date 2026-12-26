@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "J",
+  "P",
+  "B"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:radiant_crystal"
+  },
+  "P": {
+   "item": "gyromancy:andesite_pylon"
+  },
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  }
+ },
+ "result": {
+  "id": "gyromancy:brass_pylon",
+  "count": 1
+ }
+}

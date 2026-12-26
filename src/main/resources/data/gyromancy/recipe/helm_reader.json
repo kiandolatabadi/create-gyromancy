@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "M",
+  "R",
+  "S"
+ ],
+ "key": {
+  "M": {
+   "item": "gyromancy:resonant_mechanism"
+  },
+  "R": {
+   "item": "gyromancy:reader"
+  },
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  }
+ },
+ "result": {
+  "id": "gyromancy:helm_reader",
+  "count": 1
+ }
+}

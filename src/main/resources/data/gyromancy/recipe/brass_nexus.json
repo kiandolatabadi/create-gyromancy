@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CMC",
+  "BNB",
+  "BBB"
+ ],
+ "key": {
+  "C": {
+   "item": "gyromancy:radiant_crystal"
+  },
+  "M": {
+   "item": "gyromancy:resonant_mechanism"
+  },
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "N": {
+   "item": "gyromancy:andesite_nexus"
+  }
+ },
+ "result": {
+  "id": "gyromancy:brass_nexus",
+  "count": 1
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/wand",
+ "display": {
+  "icon": {
+   "id": "gyromancy:precision_carousel"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.carousel.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.carousel.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:precision_carousel"
+     }
+    ]
+   }
+  }
+ }
+}

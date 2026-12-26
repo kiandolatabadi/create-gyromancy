@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/resonance",
+ "display": {
+  "icon": {
+   "id": "gyromancy:andesite_pylon"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.pylon.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.pylon.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:andesite_pylon"
+     }
+    ]
+   }
+  }
+ }
+}

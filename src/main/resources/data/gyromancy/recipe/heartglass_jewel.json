@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "N",
+  "J"
+ ],
+ "key": {
+  "N": {
+   "item": "gyromancy:heartglass"
+  },
+  "J": {
+   "item": "gyromancy:sovereign_crystal"
+  }
+ },
+ "result": {
+  "id": "gyromancy:heartglass_jewel",
+  "count": 1
+ }
+}

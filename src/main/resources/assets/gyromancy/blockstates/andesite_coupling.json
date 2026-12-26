@@ -1,0 +1,50 @@
+{
+ "variants": {
+  "facing=north,sending=true": {
+   "model": "gyromancy:block/andesite_coupling"
+  },
+  "facing=north,sending=false": {
+   "model": "gyromancy:block/andesite_coupling"
+  },
+  "facing=south,sending=true": {
+   "model": "gyromancy:block/andesite_coupling",
+   "y": 180
+  },
+  "facing=south,sending=false": {
+   "model": "gyromancy:block/andesite_coupling",
+   "y": 180
+  },
+  "facing=east,sending=true": {
+   "model": "gyromancy:block/andesite_coupling",
+   "y": 90
+  },
+  "facing=east,sending=false": {
+   "model": "gyromancy:block/andesite_coupling",
+   "y": 90
+  },
+  "facing=west,sending=true": {
+   "model": "gyromancy:block/andesite_coupling",
+   "y": 270
+  },
+  "facing=west,sending=false": {
+   "model": "gyromancy:block/andesite_coupling",
+   "y": 270
+  },
+  "facing=up,sending=true": {
+   "model": "gyromancy:block/andesite_coupling",
+   "x": 270
+  },
+  "facing=up,sending=false": {
+   "model": "gyromancy:block/andesite_coupling",
+   "x": 270
+  },
+  "facing=down,sending=true": {
+   "model": "gyromancy:block/andesite_coupling",
+   "x": 90
+  },
+  "facing=down,sending=false": {
+   "model": "gyromancy:block/andesite_coupling",
+   "x": 90
+  }
+ }
+}

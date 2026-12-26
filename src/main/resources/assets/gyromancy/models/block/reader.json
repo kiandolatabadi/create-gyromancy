@@ -1,0 +1,12 @@
+{
+ "parent": "minecraft:block/cube",
+ "textures": {
+  "particle": "gyromancy:block/reader_side",
+  "north": "gyromancy:block/reader_front",
+  "south": "gyromancy:block/reader_back",
+  "east": "gyromancy:block/reader_side",
+  "west": "gyromancy:block/reader_side",
+  "up": "gyromancy:block/reader_side",
+  "down": "gyromancy:block/reader_side"
+ }
+}

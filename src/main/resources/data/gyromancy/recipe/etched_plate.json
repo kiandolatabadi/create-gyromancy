@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "C",
+  "J",
+  "C"
+ ],
+ "key": {
+  "C": {
+   "item": "gyromancy:resonant_copper"
+  },
+  "J": {
+   "item": "gyromancy:resonant_crystal"
+  }
+ },
+ "result": {
+  "id": "gyromancy:etched_plate",
+  "count": 1
+ }
+}

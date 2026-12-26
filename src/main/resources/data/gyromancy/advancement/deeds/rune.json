@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/wand",
+ "display": {
+  "icon": {
+   "id": "gyromancy:rune"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.rune.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.rune.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:rune"
+     }
+    ]
+   }
+  }
+ }
+}

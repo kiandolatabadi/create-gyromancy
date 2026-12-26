@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "gyromancy:block/seeder"
+  },
+  "facing=south": {
+   "model": "gyromancy:block/seeder",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "gyromancy:block/seeder",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "gyromancy:block/seeder",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "gyromancy:block/seeder",
+   "x": 270
+  },
+  "facing=down": {
+   "model": "gyromancy:block/seeder",
+   "x": 90
+  }
+ }
+}

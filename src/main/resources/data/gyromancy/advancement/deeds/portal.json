@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/wellspring",
+ "display": {
+  "icon": {
+   "id": "gyromancy:portal_pylon"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.portal.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.portal.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:portal_pylon"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/heartglass",
+ "display": {
+  "icon": {
+   "id": "gyromancy:nexus_core"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.nexus.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.nexus.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:nexus_core"
+     }
+    ]
+   }
+  }
+ }
+}

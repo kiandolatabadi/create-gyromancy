@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S",
+  "J",
+  "S"
+ ],
+ "key": {
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  "J": {
+   "item": "gyromancy:sovereign_crystal"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sturdy_cast_plate",
+  "count": 1
+ }
+}

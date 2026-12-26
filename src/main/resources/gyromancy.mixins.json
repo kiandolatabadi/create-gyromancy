@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.gyromancy.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BasinHeat"],
+  "injectors": {"defaultRequire": 0}
+}

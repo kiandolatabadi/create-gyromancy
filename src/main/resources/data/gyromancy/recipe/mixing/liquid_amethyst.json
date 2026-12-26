@@ -1,0 +1,28 @@
+{
+ "type": "create:mixing",
+ "ingredients": [
+  {
+   "item": "gyromancy:amethyst_dust"
+  },
+  {
+   "item": "gyromancy:amethyst_dust"
+  },
+  {
+   "item": "gyromancy:amethyst_dust"
+  },
+  {
+   "item": "gyromancy:amethyst_dust"
+  },
+  {
+   "type": "neoforge:single",
+   "amount": 1000,
+   "fluid": "minecraft:water"
+  }
+ ],
+ "results": [
+  {
+   "id": "gyromancy:liquid_amethyst",
+   "amount": 1000
+  }
+ ]
+}

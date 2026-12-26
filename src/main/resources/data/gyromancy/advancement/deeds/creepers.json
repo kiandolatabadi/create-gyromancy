@@ -1,0 +1,21 @@
+{
+ "parent": "gyromancy:deeds/root",
+ "display": {
+  "icon": {
+   "id": "minecraft:creeper_head"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.creepers.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.creepers.desc"
+  },
+  "hidden": true,
+  "frame": "goal"
+ },
+ "criteria": {
+  "deed": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

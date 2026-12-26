@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " B ",
+  "BHB",
+  " C "
+ ],
+ "key": {
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "H": {
+   "item": "gyromancy:andesite_hub"
+  },
+  "C": {
+   "item": "create:brass_casing"
+  }
+ },
+ "result": {
+  "id": "gyromancy:brass_hub",
+  "count": 1
+ }
+}

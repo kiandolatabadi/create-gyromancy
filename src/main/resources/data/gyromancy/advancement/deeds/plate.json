@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/liquid",
+ "display": {
+  "icon": {
+   "id": "gyromancy:etched_plate"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.plate.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.plate.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:etched_plate"
+     }
+    ]
+   }
+  }
+ }
+}

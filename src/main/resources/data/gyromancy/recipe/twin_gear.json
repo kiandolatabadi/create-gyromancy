@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "G",
+  "M",
+  "G"
+ ],
+ "key": {
+  "G": {
+   "item": "gyromancy:plain_gear"
+  },
+  "M": {
+   "item": "gyromancy:resonant_mechanism"
+  }
+ },
+ "result": {
+  "id": "gyromancy:twin_gear",
+  "count": 1
+ }
+}

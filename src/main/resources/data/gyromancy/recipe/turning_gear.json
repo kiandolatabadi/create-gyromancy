@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " S ",
+  "SGS",
+  " S "
+ ],
+ "key": {
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  "G": {
+   "item": "gyromancy:plain_gear"
+  }
+ },
+ "result": {
+  "id": "gyromancy:turning_gear",
+  "count": 1
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MM",
+  "MM"
+ ],
+ "key": {
+  "M": {
+   "item": "gyromancy:resonant_copper"
+  }
+ },
+ "result": {
+  "id": "gyromancy:copper_vane",
+  "count": 4
+ }
+}

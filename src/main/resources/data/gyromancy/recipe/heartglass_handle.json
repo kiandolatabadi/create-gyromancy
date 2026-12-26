@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "N",
+  "H"
+ ],
+ "key": {
+  "N": {
+   "item": "gyromancy:heartglass"
+  },
+  "H": {
+   "item": "gyromancy:sturdy_handle"
+  }
+ },
+ "result": {
+  "id": "gyromancy:heartglass_handle",
+  "count": 1
+ }
+}

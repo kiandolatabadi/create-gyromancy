@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S",
+  "H"
+ ],
+ "key": {
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  "H": {
+   "item": "gyromancy:precision_handle"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sturdy_handle",
+  "count": 1
+ }
+}

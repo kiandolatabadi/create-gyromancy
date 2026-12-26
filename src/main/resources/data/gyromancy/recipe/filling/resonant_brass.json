@@ -1,0 +1,18 @@
+{
+ "type": "create:filling",
+ "ingredients": [
+  {
+   "tag": "c:plates/brass"
+  },
+  {
+   "type": "neoforge:single",
+   "amount": 250,
+   "fluid": "gyromancy:liquid_amethyst"
+  }
+ ],
+ "results": [
+  {
+   "id": "gyromancy:resonant_brass"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "type": "create:deploying",
+ "ingredients": [
+  {
+   "item": "gyromancy:blank_rune"
+  },
+  {
+   "type": "neoforge:components",
+   "items": "gyromancy:rune_stamp",
+   "components": {
+    "gyromancy:glyph": "slam"
+   }
+  }
+ ],
+ "results": [
+  {
+   "id": "gyromancy:rune",
+   "components": {
+    "gyromancy:glyph": "slam"
+   }
+  }
+ ],
+ "keep_held_item": true
+}

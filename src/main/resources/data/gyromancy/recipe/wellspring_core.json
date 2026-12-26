@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BAB",
+  "ACA",
+  "BTB"
+ ],
+ "key": {
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "A": {
+   "tag": "gyromancy:colored_amethyst"
+  },
+  "C": {
+   "item": "create:brass_casing"
+  },
+  "T": {
+   "item": "create:electron_tube"
+  }
+ },
+ "result": {
+  "id": "gyromancy:wellspring_core"
+ }
+}

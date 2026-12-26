@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "kind=wind": {
+   "model": "gyromancy:block/wellspring_wind"
+  },
+  "kind=tide": {
+   "model": "gyromancy:block/wellspring_tide"
+  },
+  "kind=deep": {
+   "model": "gyromancy:block/wellspring_deep"
+  },
+  "kind=sky": {
+   "model": "gyromancy:block/wellspring_sky"
+  },
+  "kind=ember": {
+   "model": "gyromancy:block/wellspring_ember"
+  },
+  "kind=void": {
+   "model": "gyromancy:block/wellspring_void"
+  }
+ }
+}

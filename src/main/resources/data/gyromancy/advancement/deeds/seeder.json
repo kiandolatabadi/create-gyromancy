@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/resonance",
+ "display": {
+  "icon": {
+   "id": "gyromancy:seeder"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.seeder.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.seeder.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:seeder"
+     }
+    ]
+   }
+  }
+ }
+}

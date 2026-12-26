@@ -1,0 +1,21 @@
+{
+ "values": [
+  "#minecraft:base_stone_overworld",
+  "#minecraft:dirt",
+  "#minecraft:planks",
+  "#minecraft:logs",
+  "#minecraft:sand",
+  "#minecraft:stone_bricks",
+  "#minecraft:wool",
+  "#minecraft:terracotta",
+  "minecraft:cobblestone",
+  "minecraft:cobbled_deepslate",
+  "minecraft:gravel",
+  "minecraft:netherrack",
+  "minecraft:bricks",
+  "minecraft:sandstone",
+  "minecraft:clay",
+  "minecraft:smooth_stone",
+  "#c:glass_blocks/cheap"
+ ]
+}

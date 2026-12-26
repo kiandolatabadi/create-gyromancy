@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S",
+  "C",
+  "S"
+ ],
+ "key": {
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  "C": {
+   "item": "gyromancy:precision_collar"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sturdy_collar",
+  "count": 1
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "J",
+  "M"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:radiant_crystal"
+  },
+  "M": {
+   "item": "gyromancy:resonant_mechanism"
+  }
+ },
+ "result": {
+  "id": "gyromancy:spirit_crystal",
+  "count": 1
+ }
+}

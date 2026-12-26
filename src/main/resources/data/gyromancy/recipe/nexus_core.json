@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "JHJ",
+  "SNS",
+  "SSS"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:sovereign_crystal"
+  },
+  "H": {
+   "item": "gyromancy:heartglass"
+  },
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  "N": {
+   "item": "gyromancy:brass_nexus"
+  }
+ },
+ "result": {
+  "id": "gyromancy:nexus_core",
+  "count": 1
+ }
+}

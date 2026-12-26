@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "particle": "gyromancy:block/pale_ground",
+  "all": "gyromancy:block/pale_ground"
+ }
+}

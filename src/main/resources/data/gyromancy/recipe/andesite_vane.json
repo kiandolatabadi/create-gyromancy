@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MM",
+  "MM"
+ ],
+ "key": {
+  "M": {
+   "item": "gyromancy:resonant_andesite"
+  }
+ },
+ "result": {
+  "id": "gyromancy:andesite_vane",
+  "count": 4
+ }
+}

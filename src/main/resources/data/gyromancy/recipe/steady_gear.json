@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " B ",
+  "BGB",
+  " B "
+ ],
+ "key": {
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "G": {
+   "item": "gyromancy:plain_gear"
+  }
+ },
+ "result": {
+  "id": "gyromancy:steady_gear",
+  "count": 1
+ }
+}

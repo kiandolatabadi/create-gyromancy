@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "particle": "gyromancy:block/standing_stone",
+  "side": "gyromancy:block/standing_stone",
+  "end": "gyromancy:block/standing_stone_top"
+ }
+}

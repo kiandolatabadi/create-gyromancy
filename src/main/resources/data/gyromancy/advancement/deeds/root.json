@@ -1,0 +1,28 @@
+{
+ "display": {
+  "icon": {
+   "id": "gyromancy:grimoire"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.root.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.root.desc"
+  },
+  "background": "minecraft:textures/block/amethyst_block.png",
+  "show_toast": false,
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:grimoire"
+     }
+    ]
+   }
+  }
+ }
+}

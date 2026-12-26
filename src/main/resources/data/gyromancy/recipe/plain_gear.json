@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  " A ",
+  "ACA",
+  " A "
+ ],
+ "key": {
+  "A": {
+   "item": "create:andesite_alloy"
+  },
+  "C": {
+   "item": "create:cogwheel"
+  }
+ },
+ "result": {
+  "id": "gyromancy:plain_gear",
+  "count": 1
+ }
+}

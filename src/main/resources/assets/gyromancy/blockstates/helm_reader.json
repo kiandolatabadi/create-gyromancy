@@ -1,0 +1,50 @@
+{
+ "variants": {
+  "facing=north,sunwise=true": {
+   "model": "gyromancy:block/helm_reader"
+  },
+  "facing=north,sunwise=false": {
+   "model": "gyromancy:block/helm_reader"
+  },
+  "facing=south,sunwise=true": {
+   "model": "gyromancy:block/helm_reader",
+   "y": 180
+  },
+  "facing=south,sunwise=false": {
+   "model": "gyromancy:block/helm_reader",
+   "y": 180
+  },
+  "facing=east,sunwise=true": {
+   "model": "gyromancy:block/helm_reader",
+   "y": 90
+  },
+  "facing=east,sunwise=false": {
+   "model": "gyromancy:block/helm_reader",
+   "y": 90
+  },
+  "facing=west,sunwise=true": {
+   "model": "gyromancy:block/helm_reader",
+   "y": 270
+  },
+  "facing=west,sunwise=false": {
+   "model": "gyromancy:block/helm_reader",
+   "y": 270
+  },
+  "facing=up,sunwise=true": {
+   "model": "gyromancy:block/helm_reader",
+   "x": 270
+  },
+  "facing=up,sunwise=false": {
+   "model": "gyromancy:block/helm_reader",
+   "x": 270
+  },
+  "facing=down,sunwise=true": {
+   "model": "gyromancy:block/helm_reader",
+   "x": 90
+  },
+  "facing=down,sunwise=false": {
+   "model": "gyromancy:block/helm_reader",
+   "x": 90
+  }
+ }
+}

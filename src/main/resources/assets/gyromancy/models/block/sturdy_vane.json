@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "particle": "gyromancy:block/sturdy_vane",
+  "all": "gyromancy:block/sturdy_vane"
+ },
+ "render_type": "minecraft:cutout"
+}

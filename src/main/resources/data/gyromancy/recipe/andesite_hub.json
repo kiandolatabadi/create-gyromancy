@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " R ",
+  "GCG",
+  " R "
+ ],
+ "key": {
+  "R": {
+   "item": "gyromancy:resonant_andesite"
+  },
+  "G": {
+   "item": "create:cogwheel"
+  },
+  "C": {
+   "item": "create:andesite_casing"
+  }
+ },
+ "result": {
+  "id": "gyromancy:andesite_hub",
+  "count": 1
+ }
+}

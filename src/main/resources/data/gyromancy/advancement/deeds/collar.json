@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/liquid",
+ "display": {
+  "icon": {
+   "id": "gyromancy:brass_collar"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.collar.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.collar.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:brass_collar"
+     }
+    ]
+   }
+  }
+ }
+}

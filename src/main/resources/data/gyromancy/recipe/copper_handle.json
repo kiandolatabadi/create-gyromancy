@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "C",
+  "S",
+  "S"
+ ],
+ "key": {
+  "C": {
+   "item": "gyromancy:resonant_copper"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "gyromancy:copper_handle",
+  "count": 1
+ }
+}

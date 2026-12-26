@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "J",
+  "C",
+  "R"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:resonant_crystal"
+  },
+  "C": {
+   "item": "gyromancy:andesite_coupling"
+  },
+  "R": {
+   "item": "gyromancy:resonant_copper"
+  }
+ },
+ "result": {
+  "id": "gyromancy:copper_coupling",
+  "count": 1
+ }
+}

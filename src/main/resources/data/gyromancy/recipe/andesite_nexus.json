@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CRC",
+  "RAR",
+  "SSS"
+ ],
+ "key": {
+  "C": {
+   "item": "gyromancy:resonant_crystal"
+  },
+  "R": {
+   "item": "gyromancy:resonant_andesite"
+  },
+  "A": {
+   "item": "create:andesite_casing"
+  },
+  "S": {
+   "item": "create:andesite_alloy"
+  }
+ },
+ "result": {
+  "id": "gyromancy:andesite_nexus",
+  "count": 1
+ }
+}

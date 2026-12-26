@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "create:sturdy_sheet"
+  },
+  {
+   "item": "gyromancy:resonant_mechanism"
+  },
+  {
+   "item": "gyromancy:radiant_crystal"
+  }
+ ],
+ "result": {
+  "id": "gyromancy:resonant_sturdy_sheet",
+  "count": 3
+ }
+}

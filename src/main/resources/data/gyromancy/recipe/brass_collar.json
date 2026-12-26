@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BTB",
+  "B B",
+  " B "
+ ],
+ "key": {
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "T": {
+   "item": "create:electron_tube"
+  }
+ },
+ "result": {
+  "id": "gyromancy:brass_collar",
+  "count": 1
+ }
+}

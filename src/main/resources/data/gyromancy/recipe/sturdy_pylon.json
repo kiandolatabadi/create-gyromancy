@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "J",
+  "P",
+  "S"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:sovereign_crystal"
+  },
+  "P": {
+   "item": "gyromancy:brass_pylon"
+  },
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sturdy_pylon",
+  "count": 1
+ }
+}

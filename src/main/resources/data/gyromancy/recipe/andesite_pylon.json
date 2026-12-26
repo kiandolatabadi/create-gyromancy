@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "R",
+  "A",
+  "R"
+ ],
+ "key": {
+  "R": {
+   "item": "gyromancy:resonant_andesite"
+  },
+  "A": {
+   "item": "minecraft:amethyst_block"
+  }
+ },
+ "result": {
+  "id": "gyromancy:andesite_pylon",
+  "count": 1
+ }
+}

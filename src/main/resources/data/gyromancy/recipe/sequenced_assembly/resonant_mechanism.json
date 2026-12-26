@@ -1,0 +1,80 @@
+{
+ "type": "create:sequenced_assembly",
+ "ingredient": {
+  "item": "create:precision_mechanism"
+ },
+ "loops": 1,
+ "transitional_item": {
+  "id": "gyromancy:incomplete_resonant_mechanism"
+ },
+ "results": [
+  {
+   "id": "gyromancy:resonant_mechanism"
+  }
+ ],
+ "sequence": [
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "gyromancy:incomplete_resonant_mechanism"
+    },
+    {
+     "item": "gyromancy:resonant_brass"
+    }
+   ],
+   "results": [
+    {
+     "id": "gyromancy:incomplete_resonant_mechanism"
+    }
+   ]
+  },
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "gyromancy:incomplete_resonant_mechanism"
+    },
+    {
+     "item": "gyromancy:radiant_crystal"
+    }
+   ],
+   "results": [
+    {
+     "id": "gyromancy:incomplete_resonant_mechanism"
+    }
+   ]
+  },
+  {
+   "type": "create:filling",
+   "ingredients": [
+    {
+     "item": "gyromancy:incomplete_resonant_mechanism"
+    },
+    {
+     "type": "neoforge:single",
+     "amount": 500,
+     "fluid": "gyromancy:liquid_amethyst"
+    }
+   ],
+   "results": [
+    {
+     "id": "gyromancy:incomplete_resonant_mechanism"
+    }
+   ]
+  },
+  {
+   "type": "create:pressing",
+   "ingredients": [
+    {
+     "item": "gyromancy:incomplete_resonant_mechanism"
+    }
+   ],
+   "results": [
+    {
+     "id": "gyromancy:incomplete_resonant_mechanism"
+    }
+   ]
+  }
+ ]
+}

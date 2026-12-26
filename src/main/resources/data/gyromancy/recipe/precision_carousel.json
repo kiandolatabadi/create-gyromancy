@@ -1,0 +1,19 @@
+{
+ "type": "gyromancy:carousel",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "gyromancy:resonant_brass"
+  },
+  {
+   "item": "gyromancy:resonant_mechanism"
+  },
+  {
+   "item": "gyromancy:wand"
+  }
+ ],
+ "result": {
+  "id": "gyromancy:precision_carousel",
+  "count": 1
+ }
+}

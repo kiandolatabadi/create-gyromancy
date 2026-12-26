@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "B",
+  "J",
+  "B"
+ ],
+ "key": {
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "J": {
+   "item": "gyromancy:radiant_crystal"
+  }
+ },
+ "result": {
+  "id": "gyromancy:inlaid_plate",
+  "count": 1
+ }
+}

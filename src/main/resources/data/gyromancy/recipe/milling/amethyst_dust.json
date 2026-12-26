@@ -1,0 +1,14 @@
+{
+ "type": "create:milling",
+ "ingredients": [
+  {
+   "item": "minecraft:amethyst_shard"
+  }
+ ],
+ "results": [
+  {
+   "id": "gyromancy:amethyst_dust"
+  }
+ ],
+ "processing_time": 100
+}

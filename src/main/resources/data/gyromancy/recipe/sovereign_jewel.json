@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "J",
+  "S"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:sovereign_crystal"
+  },
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sovereign_jewel",
+  "count": 1
+ }
+}

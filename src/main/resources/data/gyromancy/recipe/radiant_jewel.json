@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "J",
+  "B"
+ ],
+ "key": {
+  "J": {
+   "item": "gyromancy:radiant_crystal"
+  },
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  }
+ },
+ "result": {
+  "id": "gyromancy:radiant_jewel",
+  "count": 1
+ }
+}

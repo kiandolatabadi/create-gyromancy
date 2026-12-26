@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " S ",
+  "SHS",
+  " S "
+ ],
+ "key": {
+  "S": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  "H": {
+   "item": "gyromancy:brass_hub"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sturdy_hub",
+  "count": 1
+ }
+}

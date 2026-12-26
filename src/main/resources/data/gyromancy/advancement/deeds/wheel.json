@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/rune",
+ "display": {
+  "icon": {
+   "id": "gyromancy:reader"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.wheel.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.wheel.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:reader"
+     }
+    ]
+   }
+  }
+ }
+}

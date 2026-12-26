@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/seeder",
+ "display": {
+  "icon": {
+   "id": "gyromancy:liquid_amethyst_bucket"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.liquid.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.liquid.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:liquid_amethyst_bucket"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/root",
+ "display": {
+  "icon": {
+   "id": "gyromancy:singing_stand"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.stand.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.stand.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:singing_stand"
+     }
+    ]
+   }
+  }
+ }
+}

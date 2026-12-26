@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/portal",
+ "display": {
+  "icon": {
+   "id": "gyromancy:spirit_crystal"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.spirit.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.spirit.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:spirit_crystal"
+     }
+    ]
+   }
+  }
+ }
+}

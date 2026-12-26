@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/lens",
+ "display": {
+  "icon": {
+   "id": "gyromancy:andesite_coupling"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.coupling.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.coupling.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:andesite_coupling"
+     }
+    ]
+   }
+  }
+ }
+}

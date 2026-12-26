@@ -1,0 +1,55 @@
+{
+ "cast_sunwise": {
+  "subtitle": "subtitles.gyromancy.cast",
+  "sounds": [
+   "gyromancy:cast_sunwise"
+  ]
+ },
+ "cast_widdershins": {
+  "subtitle": "subtitles.gyromancy.cast",
+  "sounds": [
+   "gyromancy:cast_widdershins"
+  ]
+ },
+ "fizzle": {
+  "subtitle": "subtitles.gyromancy.fizzle",
+  "sounds": [
+   "gyromancy:fizzle"
+  ]
+ },
+ "blink": {
+  "subtitle": "subtitles.gyromancy.blink",
+  "sounds": [
+   "gyromancy:blink"
+  ]
+ },
+ "dot": {
+  "sounds": [
+   "gyromancy:dot"
+  ]
+ },
+ "ink": {
+  "subtitle": "subtitles.gyromancy.ink",
+  "sounds": [
+   "gyromancy:ink"
+  ]
+ },
+ "learn": {
+  "subtitle": "subtitles.gyromancy.learn",
+  "sounds": [
+   "gyromancy:learn"
+  ]
+ },
+ "page": {
+  "subtitle": "subtitles.gyromancy.page",
+  "sounds": [
+   "gyromancy:page"
+  ]
+ },
+ "zenith": {
+  "subtitle": "subtitles.gyromancy.zenith",
+  "sounds": [
+   "gyromancy:zenith"
+  ]
+ }
+}

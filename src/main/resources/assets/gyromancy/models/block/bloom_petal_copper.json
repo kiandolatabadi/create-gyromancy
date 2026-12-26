@@ -1,0 +1,144 @@
+{
+ "textures": {
+  "particle": "gyromancy:block/copper_bloom_petal",
+  "p": "gyromancy:block/copper_bloom_petal"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    7.5,
+    8
+   ],
+   "to": [
+    10.0,
+    8.5,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      4.0,
+      1
+     ],
+     "texture": "#p"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      4.0,
+      1
+     ],
+     "texture": "#p"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#p"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "texture": "#p"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      0,
+      10.0,
+      1
+     ],
+     "texture": "#p"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      0,
+      10.0,
+      1
+     ],
+     "texture": "#p"
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    7.5,
+    9
+   ],
+   "to": [
+    11.0,
+    8.5,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      6.0,
+      1
+     ],
+     "texture": "#p"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      6.0,
+      1
+     ],
+     "texture": "#p"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      4,
+      1
+     ],
+     "texture": "#p"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      4,
+      1
+     ],
+     "texture": "#p"
+    },
+    "up": {
+     "uv": [
+      5.0,
+      1,
+      11.0,
+      5
+     ],
+     "texture": "#p"
+    },
+    "down": {
+     "uv": [
+      5.0,
+      1,
+      11.0,
+      5
+     ],
+     "texture": "#p"
+    }
+   }
+  }
+ ]
+}

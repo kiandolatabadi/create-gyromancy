@@ -1,0 +1,19 @@
+{
+ "type": "gyromancy:carousel",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "gyromancy:precision_carousel"
+  },
+  {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  },
+  {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  }
+ ],
+ "result": {
+  "id": "gyromancy:sturdy_carousel",
+  "count": 1
+ }
+}

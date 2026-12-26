@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/wheel",
+ "display": {
+  "icon": {
+   "id": "gyromancy:helm_reader"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.helm.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.helm.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:helm_reader"
+     }
+    ]
+   }
+  }
+ }
+}

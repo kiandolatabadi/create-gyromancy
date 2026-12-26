@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MM",
+  "MM"
+ ],
+ "key": {
+  "M": {
+   "item": "gyromancy:resonant_sturdy_sheet"
+  }
+ },
+ "result": {
+  "id": "gyromancy:sturdy_vane",
+  "count": 4
+ }
+}

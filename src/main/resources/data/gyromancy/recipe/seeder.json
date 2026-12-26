@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "K",
+  "A",
+  "C"
+ ],
+ "key": {
+  "K": {
+   "item": "minecraft:calcite"
+  },
+  "A": {
+   "item": "minecraft:amethyst_block"
+  },
+  "C": {
+   "item": "create:andesite_casing"
+  }
+ },
+ "result": {
+  "id": "gyromancy:seeder",
+  "count": 1
+ }
+}

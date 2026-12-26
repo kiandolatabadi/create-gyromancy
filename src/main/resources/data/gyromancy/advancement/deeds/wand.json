@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/stand",
+ "display": {
+  "icon": {
+   "id": "gyromancy:wand"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.wand.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.wand.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:wand"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "A",
+  "C",
+  "S"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:amethyst_block"
+  },
+  "C": {
+   "item": "create:andesite_casing"
+  },
+  "S": {
+   "item": "create:shaft"
+  }
+ },
+ "result": {
+  "id": "gyromancy:singing_stand",
+  "count": 1
+ }
+}

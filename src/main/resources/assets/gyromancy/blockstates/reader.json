@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "gyromancy:block/reader"
+  },
+  "facing=south": {
+   "model": "gyromancy:block/reader",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "gyromancy:block/reader",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "gyromancy:block/reader",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "gyromancy:block/reader",
+   "x": 270
+  },
+  "facing=down": {
+   "model": "gyromancy:block/reader",
+   "x": 90
+  }
+ }
+}

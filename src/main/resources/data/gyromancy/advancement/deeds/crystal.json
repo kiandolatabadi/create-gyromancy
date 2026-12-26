@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/coupling",
+ "display": {
+  "icon": {
+   "id": "gyromancy:resonant_crystal"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.crystal.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.crystal.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:resonant_crystal"
+     }
+    ]
+   }
+  }
+ }
+}

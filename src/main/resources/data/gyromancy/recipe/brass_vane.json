@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MM",
+  "MM"
+ ],
+ "key": {
+  "M": {
+   "item": "gyromancy:resonant_brass"
+  }
+ },
+ "result": {
+  "id": "gyromancy:brass_vane",
+  "count": 4
+ }
+}

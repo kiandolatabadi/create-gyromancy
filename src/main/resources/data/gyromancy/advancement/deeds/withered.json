@@ -1,0 +1,21 @@
+{
+ "parent": "gyromancy:deeds/root",
+ "display": {
+  "icon": {
+   "id": "minecraft:wither_rose"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.withered.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.withered.desc"
+  },
+  "hidden": true,
+  "frame": "goal"
+ },
+ "criteria": {
+  "deed": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "parent": "gyromancy:deeds/root",
+ "display": {
+  "icon": {
+   "id": "gyromancy:current_lens"
+  },
+  "title": {
+   "translate": "advancements.gyromancy.lens.title"
+  },
+  "description": {
+   "translate": "advancements.gyromancy.lens.desc"
+  },
+  "announce_to_chat": false
+ },
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "gyromancy:current_lens"
+     }
+    ]
+   }
+  }
+ }
+}

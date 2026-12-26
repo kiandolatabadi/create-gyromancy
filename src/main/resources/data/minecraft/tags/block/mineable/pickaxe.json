@@ -1,0 +1,31 @@
+{
+ "values": [
+  "gyromancy:singing_stand",
+  "gyromancy:ward_glass",
+  "gyromancy:andesite_hub",
+  "gyromancy:brass_hub",
+  "gyromancy:sturdy_hub",
+  "gyromancy:reader",
+  "gyromancy:andesite_coupling",
+  "gyromancy:copper_coupling",
+  "gyromancy:andesite_pylon",
+  "gyromancy:brass_pylon",
+  "gyromancy:sturdy_pylon",
+  "gyromancy:portal_pylon",
+  "gyromancy:wellspring_core",
+  "gyromancy:andesite_vane",
+  "gyromancy:copper_vane",
+  "gyromancy:brass_vane",
+  "gyromancy:sturdy_vane",
+  "gyromancy:seeder",
+  "gyromancy:ward_stone",
+  "gyromancy:helm_reader",
+  "gyromancy:spirit_lantern",
+  "gyromancy:andesite_nexus",
+  "gyromancy:brass_nexus",
+  "gyromancy:nexus_core",
+  "gyromancy:standing_stone",
+  "gyromancy:sky_beacon",
+  "gyromancy:ancient_hub"
+ ]
+}

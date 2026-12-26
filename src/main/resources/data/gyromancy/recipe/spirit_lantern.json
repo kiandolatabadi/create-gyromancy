@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "B",
+  "L",
+  "J"
+ ],
+ "key": {
+  "B": {
+   "item": "gyromancy:resonant_brass"
+  },
+  "L": {
+   "item": "minecraft:lantern"
+  },
+  "J": {
+   "item": "gyromancy:radiant_crystal"
+  }
+ },
+ "result": {
+  "id": "gyromancy:spirit_lantern",
+  "count": 1
+ }
+}
