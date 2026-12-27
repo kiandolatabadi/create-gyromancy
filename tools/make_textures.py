@@ -262,6 +262,8 @@ def items_and_blocks():
         "soaked": ("3f8cff", "a9d2ff", ["...##...", "...##...", "..####..", "..####..", ".##+###.", ".#+####.", ".######.", "..####.."]),
         "silenced": ("7f8bc8", "dfe4ff", ["#..##...", "##.###..", ".####+#.", "..####+#", ".#.####.", "##..####", "#....###", "......##"]),
         "exposed": ("ff9a6b", "ffe0c8", ["#..##..#", ".#.##.#.", "..#..#..", "##.++.##", "##.++.##", "..#..#..", ".#.##.#.", "#..##..#"]),
+        "apotheosis": ("ffe28a", "ffffff", ["#..##..#", ".#.##.#.", "..####..", "###++###", "###++###", "..####..", ".#.##.#.", "#..##..#"]),
+        "colossus": ("c09468", "ffe6c4", ["...##...", "...##...", ".######.", "#.####.#", "#.####.#", "..#..#..", "..#..#..", ".##..##."]),
         "shrunk": ("e0954a", "ffdca8", ["##....##", "###..###", ".##..##.", "...++...", "...++...", ".##..##.", "###..###", "##....##"]),
     }
     for name, (main, light, rows) in icons.items():
@@ -368,6 +370,15 @@ def book():
                 if (x in (0, 19) and y in (0, 17)):
                     continue
                 im.set(x0 + x, 24 + y, rim if x in (0, 19) or y in (0, 17) else face)
+    # Tabs of the journal, which hang below the book: 28 x 20, quiet and active.
+    for k, (face, rim) in enumerate(((paper[2], paper[0]), (paper[5], "8f5f24"))):
+        x0 = 392 + k * 30
+        for y in range(20):
+            for x in range(28):
+                if y in (18, 19) and x in (0, 27) or y == 19 and x in (1, 26):
+                    continue
+                edge = x in (0, 27) or y == 19 or y == 18 and x in (1, 26)
+                im.set(x0 + x, 90 + y, rim if edge else mix(face, rim, .45 - y * .12) if y < 4 else face)
     # Direction buttons: 40 x 16, quiet and active, for each direction.
     for row, (dark, main, light) in enumerate((("8f5a1c", "e09a3c", "ffd48a"), ("2f5a8f", "5b9be0", "b4dcff"))):
         for k in range(2):

@@ -53,8 +53,17 @@ public final class CastHandler {
         }
     }
 
+    public static void onBreathe(dev.gyromancy.net.Payloads.Breathe payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof SpectralDragon dragon)
+            dragon.breathe(player);
+    }
+
     /** Lets a spell go that something other than a wand has paid for: gear, spirits, rituals and ships. */
     public static void release(Source src, List<Glyph> ring, Spell spell, Vec3 at, float circle) {
+        if (spell.isLegendary()) {
+            src.show(FxKind.FAIL, at, src.dir(), circle, 0x8A8494, Ring.Problem.STRAIN.ordinal(), 26, ring);
+            return;
+        }
         List<Glyph> effects = spell.allEffects();
         src.show(FxKind.CAST, at, src.dir(), circle, Strike.color(effects), Strike.second(effects), 14, ring.subList(spell.from(), Math.min(ring.size(), spell.to())));
         src.level().playSound(null, at.x, at.y, at.z, src.sunwise() ? Gyromancy.CAST_SOUND.get() : Gyromancy.CAST_WIDDERSHINS_SOUND.get(), SoundSource.PLAYERS, 0.35F, 1.2F);
@@ -70,6 +79,11 @@ public final class CastHandler {
 
     /** A wheel casts through an invisible hand that stands in front of its reader. */
     public static void wheelCasts(ServerPlayer hand, List<Glyph> ring, boolean sunwise, Spell spell) {
+        // Legends only listen to a hand.
+        if (spell.isLegendary()) {
+            wheelFails(hand, ring, sunwise, new Reading(List.of(), Ring.Problem.STRAIN, spell.from(), List.of()));
+            return;
+        }
         Source src = Source.fromWand(hand, sunwise);
         List<Glyph> effects = spell.allEffects();
         src.show(FxKind.CAST, src.pos().add(src.dir().scale(0.15)), src.dir(), 0.55F, Strike.color(effects), Strike.second(effects), 14,
@@ -115,7 +129,7 @@ public final class CastHandler {
         Reading reading = Ring.read(ring);
         if (!reading.works()) {
             player.getCooldowns().addCooldown(wand.getItem(), BETWEEN_SPELLS);
-            return fizzle(player, sunwise, ring, reading.clue(), look(reading));
+            return fizzle(player, sunwise, ring, reading.problem() == Ring.Problem.NO_LEGEND ? nearly(player, reading) : reading.clue(), look(reading));
         }
         Gear gear = WandItem.parts(wand).gear();
         int casts = gear == Gear.TWIN ? 2 : 1, next = WandItem.next(wand, sunwise) % reading.turns().size();
@@ -126,6 +140,12 @@ public final class CastHandler {
             if (!Spells.hasAim(src, spell)) {
                 if (!fired)
                     fizzle(player, sunwise, ring, Component.translatable("gyromancy.clue.nobody"), Ring.Problem.NOTHING.ordinal());
+                break;
+            }
+            Component why = refusal(player, spell);
+            if (why != null) {
+                if (!fired)
+                    fizzle(player, sunwise, ring, why, Ring.Problem.STRAIN.ordinal());
                 break;
             }
             int cost = priced(player, spell, gear, src);
@@ -142,6 +162,7 @@ public final class CastHandler {
             List<Glyph> effects = spell.allEffects();
             src.show(FxKind.CAST, src.tip().add(src.dir().scale(0.75)), src.dir(), 0.46F, Strike.color(effects), Strike.second(effects), 11, glyphs);
             Later.safely(() -> Spells.fire(src, spell));
+            discover(player, spell);
             if (round > 0.8F)
                 player.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 1.2F + round * 0.6F);
             next++;
@@ -156,6 +177,44 @@ public final class CastHandler {
         if (fired)
             play(player, sunwise ? Gyromancy.CAST_SOUND.get() : Gyromancy.CAST_WIDDERSHINS_SOUND.get(), 0.9F + ring.size() * 0.02F);
         return fired;
+    }
+
+    /** A Legend only answers to whoever has earned it. */
+    @org.jetbrains.annotations.Nullable
+    private static Component refusal(ServerPlayer player, Spell spell) {
+        List<Legend> legends = new java.util.ArrayList<>();
+        spell.collectNames(new java.util.ArrayList<>(), legends);
+        return legends.stream().allMatch(l -> dev.gyromancy.glyph.Journal.knows(player, l.earned())) ? null : Component.translatable("gyromancy.clue.unworthy");
+    }
+
+    /** Spells are written down in the grimoire the first time they are cast. */
+    private static void discover(ServerPlayer player, Spell spell) {
+        List<Reaction> spells = new java.util.ArrayList<>();
+        List<Legend> legends = new java.util.ArrayList<>();
+        spell.collectNames(spells, legends);
+        List<String> found = new java.util.ArrayList<>();
+        spells.forEach(r -> found.add(r.known()));
+        legends.forEach(l -> found.add(l.known()));
+        dev.gyromancy.glyph.Journal.learn(player, found);
+    }
+
+    /** Three effects that aren't a Legend: says which of them belong to one that this player has earned and is still looking for. */
+    private static Component nearly(ServerPlayer player, Reading reading) {
+        Legend best = null;
+        List<Glyph> right = List.of();
+        for (Legend l : Legend.values()) {
+            List<Glyph> some = l.glyphs.stream().filter(reading.names()::contains).toList();
+            if (some.size() > right.size() && dev.gyromancy.glyph.Journal.knows(player, l.earned()) && (player.isCreative() || !dev.gyromancy.glyph.Journal.knows(player, l.known()))) {
+                best = l;
+                right = some;
+            }
+        }
+        if (best == null)
+            return reading.clue();
+        net.minecraft.network.chat.MutableComponent names = Component.empty();
+        for (Glyph g : right)
+            names.append(names.getSiblings().isEmpty() ? "" : ", ").append(g.title().withColor(g.lightColor()));
+        return Component.translatable("gyromancy.clue.nearly", best.title().withColor(best.color), names);
     }
 
     /** What this player really pays, with everything that makes spells cheaper here. In a Star, one in five is free. */

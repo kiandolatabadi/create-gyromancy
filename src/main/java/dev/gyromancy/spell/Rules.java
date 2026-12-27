@@ -1,7 +1,6 @@
 package dev.gyromancy.spell;
 
 import dev.gyromancy.Gyromancy;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -17,10 +16,6 @@ public final class Rules {
 
     public static void onFall(LivingFallEvent event) {
         LivingEntity e = event.getEntity();
-        if (e instanceof ServerPlayer player && player.getPersistentData().contains(Effects.METEOR)) {
-            Reactions.land(player, Source.fromWand(player, false));
-            event.setCanceled(true);
-        }
         if (e.getPersistentData().getLong(Effects.SAFE_FALL) > e.level().getGameTime())
             event.setCanceled(true);
     }
@@ -47,7 +42,12 @@ public final class Rules {
     }
 
     public static void onDrops(LivingDropsEvent event) {
-        if (event.getEntity().getPersistentData().getBoolean(Effects.SUMMONED))
+        if (event.getEntity().getPersistentData().getBoolean(Effects.SUMMONED) || event.getEntity().getPersistentData().getBoolean(Timeline.BARE))
+            event.setCanceled(true);
+    }
+
+    public static void onExperience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (event.getEntity().getPersistentData().getBoolean(Timeline.BARE))
             event.setCanceled(true);
     }
 

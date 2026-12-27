@@ -65,7 +65,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The 36 effects: what each one does once, to a creature, and to a block. */
 public final class Effects {
-    static final String SAFE_FALL = "gyromancy_safe_fall", METEOR = "gyromancy_meteor", SUMMONED = "gyromancy_summoned", GIFT = "gyromancy_gift";
+    static final String SAFE_FALL = "gyromancy_safe_fall", SUMMONED = "gyromancy_summoned", GIFT = "gyromancy_gift";
 
     private static final Map<Block, Block> TRANSFORM = ImmutableMap.<Block, Block>builder()
             .put(Blocks.DIRT, Blocks.GRASS_BLOCK).put(Blocks.GRASS_BLOCK, Blocks.PODZOL).put(Blocks.PODZOL, Blocks.MYCELIUM)
@@ -164,7 +164,7 @@ public final class Effects {
             case HASTEN -> sound(k, SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.8F);
             case SLOW -> sound(k, SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 0.6F);
             case SILENCE -> sound(k, SoundEvents.SCULK_CLICKING_STOP, 1, 0.7F);
-            case TRANSFORM, REVERT -> sound(k, SoundEvents.ILLUSIONER_CAST_SPELL, 0.5F, g == Glyph.TRANSFORM ? 1.4F : 0.8F);
+            case TRANSFORM -> sound(k, SoundEvents.ILLUSIONER_CAST_SPELL, 0.5F, 1.4F);
             case EXPLODE -> {
                 float size = Math.min(8, 2 * k.power * Math.max(1, k.radius / 2.5F));
                 k.level.explode(k.caster, k.center.x, k.center.y, k.center.z, size,
@@ -192,6 +192,12 @@ public final class Effects {
                             : k.caster.position().add(k.dir.scale(8 * k.power)));
             }
             case SUMMON -> summon(k);
+            case REVERT -> {
+                sound(k, SoundEvents.ILLUSIONER_CAST_SPELL, 0.5F, 0.8F);
+                // On yourself, or where a Legend has been: what magic has dug comes back.
+                if (k.reach == Strike.Reach.PRECISE && !Scars.heal(k) && entities.contains(k.caster))
+                    Loot.undo(k, Math.round(32 * k.power));
+            }
             default -> {}
         }
     }

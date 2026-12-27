@@ -1,5 +1,5 @@
 """Everything beyond wands and wheels: materials, current blocks, the workshop, ruins and creatures."""
-import math, random
+import os, math, random
 from make_models import PART, box, claws, cog, fix, rod, round_rod, tr
 from make_textures import GEMS, METALS, WOODS
 from pixel import ASSETS, DATA, Img, mix, save_json
@@ -441,6 +441,8 @@ def data():
     save_json(MC + "/tags/block/mineable/shovel.json", {"values": [G + "scorched_ground", G + "pale_ground"]})
     save_json(MC + "/tags/block/dirt.json", {"values": [G + "scorched_ground", G + "pale_ground"]})
     save_json(ASSETS.replace("assets/gyromancy", "data/create") + "/tags/block/fan_transparent.json", {"values": ["minecraft:amethyst_block", "minecraft:budding_amethyst", "minecraft:amethyst_cluster", "minecraft:large_amethyst_bud"]})
+    # Carry On picks things up with an empty hand while sneaking, which already means something on these blocks.
+    save_json(ASSETS.replace("assets/gyromancy", "data/carryon") + "/tags/block/block_blacklist.json", {"values": [G + f[:-5] for f in sorted(os.listdir(ASSETS + "/blockstates")) if f.endswith(".json")]})
     save_json(DATA + "/tags/item/colored_amethyst.json", {"values": [G + f"{n}_amethyst" for n in CURRENTS]})
     # What falls
     table = lambda name: {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": name}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]}

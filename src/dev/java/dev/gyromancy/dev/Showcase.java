@@ -354,7 +354,7 @@ final class Showcase {
             terrace(level, c, 10, true);
             // In the middle, a wand waits for its spells.
             motor(level, c, Direction.UP, 16);
-            stand(level, c.above(), 4, Gear.TWIN, "touch bolt impact self area flame push", "touch area gather break");
+            stand(level, c.above(), 4, Gear.TWIN, "touch bolt impact self area flame", "pair touch area break gather");
             // On the left, a wheel turns.
             BlockPos hub = b(-5, 3, 9);
             for (int y = 1; y <= 3; y++)
@@ -539,11 +539,11 @@ final class Showcase {
         spell("c-dome", "self area longer shield", p(0, 1, 8), p(4, 2, 12), 46, "sheep", p(-1, 1, 8), p(1.4, 1, 7));
         spell("c-zenith", "touch area stronger storm", p(0, 1, 1), p(0, 1, 11), 25);
         spell("c-beam", "touch beam storm", p(-9, 1, 9), p(9, 2.2, 9), 4, "husk", p(3, 1, 9), p(5, 1, 9));
-        spell("c-burst", "self area flame push", p(0, 1, 9), p(0, 1.6, 14), 6, "husk", p(-3, 1, 8), p(3, 1, 9), p(0.6, 1, 12));
+        spell("c-burst", "self area flame", p(0, 1, 9), p(0, 1.6, 14), 6, "husk", p(-3, 1, 8), p(3, 1, 9), p(0.6, 1, 12));
         // Your own circle.
         t.then(5, () -> hand = true);
         t.then(5, () -> SelfTest.run("kill @e[type=!player]"));
-        t.then(5, () -> SelfTest.hold(SelfTest.wand(4, "touch bolt impact self area flame push", "touch area gather break")));
+        t.then(5, () -> SelfTest.hold(SelfTest.wand(4, "touch bolt impact self area flame", "pair touch area break gather")));
         t.then(5, () -> look(at(0, 2.62, -1), at(0, 2.0, 12)));
         t.then(10, () -> mobs("husk", at(0, 1, 10), at(-2.4, 1, 12), at(2.6, 1, 12)));
         t.then(20, () -> SelfTest.run("tick rate 6"));
@@ -624,7 +624,7 @@ final class Showcase {
         // Your own circle, with everything a player sees.
         t.then(5, () -> SelfTest.build((level, p) -> terrace(level, b(0, 0, 7), 11, false)));
         t.then(5, () -> SelfTest.run("time set 12850", "effect clear @p", "kill @e[type=!player]"));
-        t.then(5, () -> SelfTest.hold(SelfTest.wand(4, "touch bolt impact self area flame push", "touch area gather break")));
+        t.then(5, () -> SelfTest.hold(SelfTest.wand(4, "touch bolt impact self area flame", "pair touch area break gather")));
         t.then(5, () -> look(at(0, 2.62, 0), at(0, 2.2, 9)));
         t.then(10, () -> mobs("husk", at(0, 1, 9), at(-2.2, 1, 10), at(2.4, 1, 10)));
         t.then(150, () -> SelfTest.run("tick rate 6"));

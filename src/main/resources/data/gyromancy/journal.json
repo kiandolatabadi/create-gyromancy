@@ -1,0 +1,441 @@
+[
+ {
+  "id": "line",
+  "deed": "",
+  "color": 6200922,
+  "pages": [
+   {
+    "id": "lens",
+    "icon": "current_lens",
+    "by": "ITEM",
+    "things": [
+     "current_lens"
+    ]
+   },
+   {
+    "id": "stand",
+    "icon": "singing_stand",
+    "by": "ITEM",
+    "things": [
+     "singing_stand"
+    ]
+   },
+   {
+    "id": "chisel",
+    "icon": "rune_chisel",
+    "by": "ITEM",
+    "things": [
+     "rune_chisel"
+    ]
+   },
+   {
+    "id": "handles",
+    "icon": "andesite_handle",
+    "by": "ITEM",
+    "things": [
+     "andesite_handle",
+     "copper_handle",
+     "brass_handle",
+     "precision_handle",
+     "sturdy_handle",
+     "heartglass_handle"
+    ]
+   },
+   {
+    "id": "jewels",
+    "icon": "amethyst_jewel",
+    "by": "ITEM",
+    "things": [
+     "amethyst_jewel",
+     "resonant_jewel",
+     "radiant_jewel",
+     "geared_jewel",
+     "sovereign_jewel",
+     "heartglass_jewel"
+    ]
+   },
+   {
+    "id": "gears",
+    "icon": "plain_gear",
+    "by": "ITEM",
+    "things": [
+     "plain_gear",
+     "steady_gear",
+     "twin_gear",
+     "turning_gear"
+    ]
+   },
+   {
+    "id": "ward",
+    "icon": "ward_stone",
+    "by": "ITEM",
+    "things": [
+     "ward_stone"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "box",
+  "deed": "stand",
+  "color": 13208107,
+  "pages": [
+   {
+    "id": "rune",
+    "icon": "blank_rune",
+    "by": "ITEM",
+    "things": [
+     "blank_rune",
+     "rune"
+    ]
+   },
+   {
+    "id": "stamp",
+    "icon": "rune_stamp",
+    "by": "ITEM",
+    "things": [
+     "rune_stamp"
+    ]
+   },
+   {
+    "id": "reader",
+    "icon": "reader",
+    "by": "ITEM",
+    "things": [
+     "reader"
+    ]
+   },
+   {
+    "id": "hubs",
+    "icon": "andesite_hub",
+    "by": "ITEM",
+    "things": [
+     "andesite_hub",
+     "brass_hub",
+     "sturdy_hub"
+    ]
+   },
+   {
+    "id": "ancient",
+    "icon": "ancient_hub",
+    "by": "ITEM",
+    "things": [
+     "ancient_hub"
+    ]
+   },
+   {
+    "id": "stone",
+    "icon": "standing_stone",
+    "by": "DEED",
+    "things": [
+     "stone"
+    ]
+   },
+   {
+    "id": "plates",
+    "icon": "etched_plate",
+    "by": "ITEM",
+    "things": [
+     "etched_plate",
+     "inlaid_plate",
+     "geared_plate",
+     "sturdy_cast_plate",
+     "heartglass_plate"
+    ]
+   },
+   {
+    "id": "carousel",
+    "icon": "precision_carousel",
+    "by": "ITEM",
+    "things": [
+     "precision_carousel",
+     "sturdy_carousel"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "winds",
+  "deed": "wand",
+  "color": 4163272,
+  "pages": [
+   {
+    "id": "bloom",
+    "icon": "andesite_coupling",
+    "by": "ITEM",
+    "things": [
+     "andesite_coupling"
+    ]
+   },
+   {
+    "id": "copper_bloom",
+    "icon": "copper_coupling",
+    "by": "ITEM",
+    "things": [
+     "copper_coupling"
+    ]
+   },
+   {
+    "id": "pylon",
+    "icon": "andesite_pylon",
+    "by": "ITEM",
+    "things": [
+     "andesite_pylon"
+    ]
+   },
+   {
+    "id": "brass_pylon",
+    "icon": "brass_pylon",
+    "by": "ITEM",
+    "things": [
+     "brass_pylon"
+    ]
+   },
+   {
+    "id": "sturdy_pylon",
+    "icon": "sturdy_pylon",
+    "by": "ITEM",
+    "things": [
+     "sturdy_pylon"
+    ]
+   },
+   {
+    "id": "wellspring",
+    "icon": "wellspring_core",
+    "by": "ITEM",
+    "things": [
+     "wellspring_core"
+    ]
+   },
+   {
+    "id": "vanes",
+    "icon": "andesite_vane",
+    "by": "ITEM",
+    "things": [
+     "andesite_vane",
+     "copper_vane",
+     "brass_vane",
+     "sturdy_vane"
+    ]
+   },
+   {
+    "id": "nexus",
+    "icon": "andesite_nexus",
+    "by": "ITEM",
+    "things": [
+     "andesite_nexus"
+    ]
+   },
+   {
+    "id": "brass_nexus",
+    "icon": "brass_nexus",
+    "by": "ITEM",
+    "things": [
+     "brass_nexus"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "grows",
+  "deed": "pylon",
+  "color": 9067472,
+  "pages": [
+   {
+    "id": "sower",
+    "icon": "seeder",
+    "by": "ITEM",
+    "things": [
+     "seeder"
+    ]
+   },
+   {
+    "id": "colored",
+    "icon": "deep_amethyst",
+    "by": "ITEM",
+    "things": [
+     "wind_amethyst",
+     "tide_amethyst",
+     "deep_amethyst",
+     "sky_amethyst",
+     "ember_amethyst",
+     "void_amethyst"
+    ]
+   },
+   {
+    "id": "crystals",
+    "icon": "resonant_crystal",
+    "by": "ITEM",
+    "things": [
+     "resonant_crystal",
+     "radiant_crystal",
+     "sovereign_crystal"
+    ]
+   },
+   {
+    "id": "liquid",
+    "icon": "liquid_amethyst_bucket",
+    "by": "ITEM",
+    "things": [
+     "liquid_amethyst_bucket",
+     "amethyst_dust"
+    ]
+   },
+   {
+    "id": "metals",
+    "icon": "resonant_andesite",
+    "by": "ITEM",
+    "things": [
+     "resonant_andesite",
+     "resonant_copper",
+     "resonant_brass",
+     "resonant_sturdy_sheet"
+    ]
+   },
+   {
+    "id": "mechanism",
+    "icon": "resonant_mechanism",
+    "by": "ITEM",
+    "things": [
+     "resonant_mechanism"
+    ]
+   },
+   {
+    "id": "pack",
+    "icon": "charge_pack",
+    "by": "ITEM",
+    "things": [
+     "charge_pack"
+    ]
+   },
+   {
+    "id": "spirit",
+    "icon": "spirit_crystal",
+    "by": "ITEM",
+    "things": [
+     "spirit_crystal"
+    ]
+   },
+   {
+    "id": "lantern",
+    "icon": "spirit_lantern",
+    "by": "ITEM",
+    "things": [
+     "spirit_lantern"
+    ]
+   },
+   {
+    "id": "grazer",
+    "icon": "crystal_grazer_spawn_egg",
+    "by": "SEEN",
+    "things": [
+     "crystal_grazer"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elsewhere",
+  "deed": "wellspring",
+  "color": 13195822,
+  "pages": [
+   {
+    "id": "portal_pylon",
+    "icon": "portal_pylon",
+    "by": "ITEM",
+    "things": [
+     "portal_pylon"
+    ]
+   },
+   {
+    "id": "helm",
+    "icon": "helm_reader",
+    "by": "ITEM",
+    "things": [
+     "helm_reader"
+    ]
+   },
+   {
+    "id": "collars",
+    "icon": "brass_collar",
+    "by": "ITEM",
+    "things": [
+     "brass_collar",
+     "precision_collar",
+     "sturdy_collar"
+    ]
+   },
+   {
+    "id": "hollow",
+    "icon": "hollow_spawn_egg",
+    "by": "SEEN",
+    "things": [
+     "hollow"
+    ]
+   },
+   {
+    "id": "sentinel",
+    "icon": "glyph_sentinel_spawn_egg",
+    "by": "SEEN",
+    "things": [
+     "glyph_sentinel"
+    ]
+   },
+   {
+    "id": "beacon",
+    "icon": "sky_beacon",
+    "by": "DEED",
+    "things": [
+     "beacon"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "confluence",
+  "deed": "portal",
+  "color": 12603014,
+  "pages": [
+   {
+    "id": "keeper",
+    "icon": "keeper_halo",
+    "by": "SEEN",
+    "things": [
+     "keeper"
+    ]
+   },
+   {
+    "id": "heartglass",
+    "icon": "heartglass",
+    "by": "ITEM",
+    "things": [
+     "heartglass"
+    ]
+   },
+   {
+    "id": "halo",
+    "icon": "keeper_halo",
+    "by": "ITEM",
+    "things": [
+     "keeper_halo"
+    ]
+   },
+   {
+    "id": "heart_nexus",
+    "icon": "nexus_core",
+    "by": "ITEM",
+    "things": [
+     "nexus_core"
+    ]
+   },
+   {
+    "id": "last",
+    "icon": "heartglass",
+    "by": "DEED",
+    "things": [
+     "unison"
+    ]
+   }
+  ]
+ }
+]

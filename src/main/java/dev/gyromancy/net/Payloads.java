@@ -64,7 +64,19 @@ public final class Payloads {
         }
     }
 
-    public enum FxKind { CAST, FAIL, BEAM, BURST, AREA, ARC, IMPACT, PILLAR, BLINK, WARNING }
+    /** New chapters or pages of the journal can be read. */
+    public record Opened(List<String> names) implements CustomPacketPayload {
+        public static final Type<Opened> TYPE = new Type<>(Gyromancy.id("opened"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Opened> CODEC =
+                StreamCodec.composite(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(256)).cast(), Opened::names, Opened::new);
+
+        @Override
+        public Type<Opened> type() {
+            return TYPE;
+        }
+    }
+
+    public enum FxKind { CAST, FAIL, BEAM, BURST, AREA, ARC, IMPACT, PILLAR, BLINK, WARNING, BLADE }
 
     /**
      * Something to draw.
@@ -126,6 +138,17 @@ public final class Payloads {
 
         @Override
         public Type<Spin> type() {
+            return TYPE;
+        }
+    }
+
+    /** Whoever rides a dragon holds the button that makes it breathe. */
+    public record Breathe() implements CustomPacketPayload {
+        public static final Type<Breathe> TYPE = new Type<>(Gyromancy.id("breathe"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Breathe> CODEC = StreamCodec.unit(new Breathe());
+
+        @Override
+        public Type<Breathe> type() {
             return TYPE;
         }
     }

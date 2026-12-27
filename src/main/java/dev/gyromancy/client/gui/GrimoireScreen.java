@@ -4,6 +4,7 @@ import com.mojang.math.Axis;
 import dev.gyromancy.Gyromancy;
 import dev.gyromancy.client.fx.Glow;
 import dev.gyromancy.glyph.Glyph;
+import dev.gyromancy.glyph.Journal;
 import dev.gyromancy.glyph.Knowledge;
 import dev.gyromancy.glyph.Ring;
 import dev.gyromancy.glyph.Spell;
@@ -12,6 +13,7 @@ import dev.gyromancy.glyph.Tracing;
 import dev.gyromancy.net.Payloads.Ink;
 import dev.gyromancy.spell.CastHandler;
 import dev.gyromancy.spell.Effects;
+import dev.gyromancy.spell.Legend;
 import dev.gyromancy.spell.Reaction;
 import dev.gyromancy.world.Current;
 import java.util.Arrays;
@@ -35,21 +37,24 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Whoever carries the notebook sees the draft in pale ghosts on a singing stand, ready to be traced for real.
  */
 public class GrimoireScreen extends Screen {
-    private static final ResourceLocation BOOK = Gyromancy.id("textures/gui/grimoire.png"), GEAR = Gyromancy.id("textures/gui/gear.png");
-    private static final int W = 384, H = 224;
-    private static final int INK = 0xFF3A2536, FAINT = 0xFF8A7050, GOLD = 0xFF9A5B10, RED = 0xFFA03028;
+    static final ResourceLocation BOOK = Gyromancy.id("textures/gui/grimoire.png");
+    private static final ResourceLocation GEAR = Gyromancy.id("textures/gui/gear.png");
+    /** The tabs of the journal hang below the book. */
+    private static final int W = 384, H = 224, HANG = 20;
+    static final int INK = 0xFF3A2536, FAINT = 0xFF8A7050, GOLD = 0xFF9A5B10, RED = 0xFFA03028;
     private static final int COLUMNS = 8, CELL = 20, GRID_X = 19, GRID_Y = 47;
     private static final float BOARD_X = 57, BOARD_Y = 163, STEP = 17;
     private static final float RING_X = 284, RING_Y = 114, RING_R = 60;
-    private static final Glyph[] TAB_ICONS = {Glyph.CLOSEST, Glyph.BOLT, Glyph.HARM, Glyph.GROW, Glyph.IMPACT, Glyph.PAIR, Glyph.ORBIT};
+    private static final Glyph[] TAB_ICONS = {Glyph.CLOSEST, Glyph.BOLT, Glyph.HARM, Glyph.GROW, Glyph.IMPACT, Glyph.ORBIT};
 
-    /** Targets and filters, projectiles and settings, effects that hurt, the other effects, triggers, combinations, projectile combinations, currents. */
-    private static final int PAIRS = 5, CHARMS = 6, CURRENTS = 7, TABS = 8, TAB_STEP = 20;
+    /** Targets and filters, projectiles and settings, effects that hurt, the other effects, triggers, infused spells, currents, and Legends once there is one to tell. */
+    private static final int CHARMS = 5, CURRENTS = 6, LEGENDS = 7, TABS = 8, TAB_STEP = 20;
 
     private static int tab;
     /** The right page: explanations, or the draft ring. */
     private static boolean explaining = true;
-    private static Reaction pair = Reaction.CLEAN_MINING;
+    private static Reaction pair = Reaction.FIRE_BOLT;
+    private static Legend legend = Legend.SKYFALL;
     private static Current current = Current.WIND;
     private static boolean sunwise = true;
     private static final Glyph[][] DRAFT = {new Glyph[12], new Glyph[12]};
@@ -65,6 +70,7 @@ public class GrimoireScreen extends Screen {
     private float gearTurn;
     private int copiedAt = -100;
     private String copied = "";
+    private final JournalPages journal = new JournalPages(this);
 
     public GrimoireScreen() {
         super(Component.translatable("item.gyromancy.grimoire"));
@@ -72,11 +78,13 @@ public class GrimoireScreen extends Screen {
 
     @Override
     protected void init() {
-        scale = Math.min(1, Math.min(width / (W + 8F), height / (H + 8F)));
+        scale = Math.min(1, Math.min(width / (W + 8F), height / (H + HANG + 8F)));
         left = (width - W * scale) / 2;
-        top = (height - H * scale) / 2;
+        top = (height - (H + HANG) * scale) / 2;
         if (selected == null)
-            selected = glyphs(tab < PAIRS ? tab : 0).getFirst();
+            selected = glyphs(tab < CHARMS ? tab : 0).stream().filter(this::hinted).findFirst().orElse(glyphs(0).getFirst());
+        if (tab == LEGENDS && !fabled())
+            tab = 0;
     }
 
     @Override
@@ -114,8 +122,45 @@ public class GrimoireScreen extends Screen {
         };
     }
 
-    private static List<Reaction> pairsOf(int tab) {
-        return Arrays.stream(Reaction.values()).filter(r -> r.isCharm() == (tab == CHARMS)).toList();
+    // How much of a page is written: nothing, a hint, or all of it.
+
+    /** The riddle of a glyph can be read. */
+    private boolean hinted(Glyph g) {
+        return unlocked(g) || Journal.knows(minecraft.player, Journal.HINT + g.getSerializedName());
+    }
+
+    private boolean known(Reaction r) {
+        return Journal.knows(minecraft.player, r.known());
+    }
+
+    /** Someone who knows both halves can guess that they belong together. */
+    private boolean hinted(Reaction r) {
+        return known(r) || unlocked(r.first) && unlocked(r.second);
+    }
+
+    private boolean known(Current c) {
+        return Journal.knows(minecraft.player, "current." + c.getSerializedName());
+    }
+
+    private boolean hinted(Current c) {
+        return known(c) || c.isPure() || (c.isBlend() ? known(c.first) && known(c.second) : Arrays.stream(Current.PURE).allMatch(this::known));
+    }
+
+    private boolean earned(Legend l) {
+        return Journal.knows(minecraft.player, l.earned());
+    }
+
+    private boolean known(Legend l) {
+        return Journal.knows(minecraft.player, l.known());
+    }
+
+    /** Nobody hears of Legends before the first feat. */
+    private boolean fabled() {
+        return Arrays.stream(Legend.values()).anyMatch(this::earned);
+    }
+
+    private int tabCount() {
+        return fabled() ? TABS : TABS - 1;
     }
 
     private boolean unlocked(Glyph g) {
@@ -126,7 +171,11 @@ public class GrimoireScreen extends Screen {
         return Knowledge.inked(minecraft.player, g);
     }
 
-    private void play(SoundEvent sound, float pitch, float volume) {
+    net.minecraft.client.gui.Font font() {
+        return font;
+    }
+
+    void play(SoundEvent sound, float pitch, float volume) {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 
@@ -140,10 +189,20 @@ public class GrimoireScreen extends Screen {
         pose.pushPose();
         pose.translate(left, top, 0);
         pose.scale(scale, scale, 1);
+        journal.tabs(gui, mx, my);
         gui.blit(BOOK, 0, 0, 0, 0, W, H, 512, 256);
         tabs(gui, mx, my);
-        if (tab == PAIRS || tab == CHARMS)
-            pairs(gui, mx, my);
+        if (JournalPages.chapter >= 0) {
+            journal.render(gui, mx, my, now);
+            gui.flush();
+            pose.popPose();
+            tooltip(gui, mx, my, mouseX, mouseY);
+            return;
+        }
+        if (tab == CHARMS)
+            infused(gui, mx, my);
+        else if (tab == LEGENDS)
+            legends(gui, mx, my, now);
         else if (tab == CURRENTS)
             currents(gui, mx, my);
         else {
@@ -173,7 +232,7 @@ public class GrimoireScreen extends Screen {
         renderTransparentBackground(gui);
     }
 
-    private void small(GuiGraphics gui, FormattedCharSequence text, float x, float y, int color, float size) {
+    void small(GuiGraphics gui, FormattedCharSequence text, float x, float y, int color, float size) {
         gui.pose().pushPose();
         gui.pose().translate(x, y, 0);
         gui.pose().scale(size, size, 1);
@@ -181,7 +240,7 @@ public class GrimoireScreen extends Screen {
         gui.pose().popPose();
     }
 
-    private float paragraph(GuiGraphics gui, Component text, float x, float y, float width, int color, float size, boolean centred) {
+    float paragraph(GuiGraphics gui, Component text, float x, float y, float width, int color, float size, boolean centred) {
         for (FormattedCharSequence line : font.split(text, (int) (width / size))) {
             small(gui, line, centred ? x - font.width(line) * size / 2 : x, y, color, size);
             y += 9.5F * size;
@@ -190,20 +249,32 @@ public class GrimoireScreen extends Screen {
     }
 
     private void tabs(GuiGraphics gui, float mx, float my) {
-        for (int i = 0; i < TABS; i++) {
+        for (int i = 0; i < tabCount(); i++) {
             int x = 19 + i * TAB_STEP;
-            gui.blit(BOOK, x, 17, i == tab ? 414 : 392, 24, 20, 18, 512, 256);
+            boolean lit = i == tab && JournalPages.chapter < 0;
+            gui.blit(BOOK, x, 17, lit ? 414 : 392, 24, 20, 18, 512, 256);
             if (i == CURRENTS) {
                 gui.flush();
                 for (int k = 0; k < 3; k++)
                     dot(gui, x + 6 + k * 4, 26 + (k % 2 == 0 ? 1.5F : -1.5F), 4.4F, Current.PURE[k * 2 + 1 - k % 2].color);
                 continue;
             }
+            if (i == LEGENDS) {
+                gui.flush();
+                gui.pose().pushPose();
+                gui.pose().translate(x + 10, 26, 0);
+                gui.pose().mulPose(Axis.ZP.rotationDegrees(time * 0.6F));
+                Glow.square(Glow.ink(gui.bufferSource(), Glow.STAR), gui.pose(), 9, lit ? 0xB03A8A : 0x9A5B10, 1);
+                gui.pose().popPose();
+                continue;
+            }
             Glyph g = TAB_ICONS[i];
-            GuiGlyph.ink(gui, g, x + 10, 26, 5.4F, i == tab ? Glyph.mix(GuiGlyph.color(g), 0x2A1030, 0.55F) : 0x7D6844, 1);
+            GuiGlyph.ink(gui, g, x + 10, 26, 5.4F, lit ? Glyph.mix(GuiGlyph.color(g), 0x2A1030, 0.55F) : 0x7D6844, 1);
         }
         gui.flush();
-        small(gui, Component.translatable(tab == PAIRS ? "gyromancy.book.tab.pairs" : tab == CHARMS ? "gyromancy.book.tab.charms" : tab == CURRENTS ? "gyromancy.book.tab.currents" : "gyromancy.book.kind." + tab).getVisualOrderText(), 20, 38, GOLD, 0.8F);
+        if (JournalPages.chapter >= 0)
+            return;
+        small(gui, Component.translatable(tab == CHARMS ? "gyromancy.book.tab.charms" : tab == LEGENDS ? "gyromancy.book.tab.legends" : tab == CURRENTS ? "gyromancy.book.tab.currents" : "gyromancy.book.kind." + tab).getVisualOrderText(), 20, 38, GOLD, 0.8F);
     }
 
     // ------------------------------------------------------------------ explanations
@@ -226,26 +297,73 @@ public class GrimoireScreen extends Screen {
         gui.pose().popPose();
     }
 
-    private static int[] pairCell(int i) {
-        return new int[] {19 + i / 15 * 82, 48 + i % 15 * 10};
+    /** Six under each projectile. */
+    private static int[] infusedCell(int i) {
+        return new int[] {20, 60 + i / 6 * 51 + i % 6 / 2 * 12, i % 2};
+    }
+
+    private static int[] legendCell(int i) {
+        return new int[] {20, 50 + i * 12};
     }
 
     private static int[] currentCell(int i) {
         return i < 6 ? new int[] {20 + i / 3 * 82, 50 + i % 3 * 12} : new int[] {20 + (i - 6) / 8 * 82, 98 + (i - 6) % 8 * 12};
     }
 
-    private void pairs(GuiGraphics gui, float mx, float my) {
-        List<Reaction> all = pairsOf(tab);
-        for (int i = 0; i < all.size(); i++) {
-            int[] c = pairCell(i);
-            Reaction r = all.get(i);
-            boolean lit = r == pair || mx >= c[0] && mx < c[0] + 81 && my >= c[1] && my < c[1] + 10;
-            if (lit)
-                gui.fill(c[0], c[1], c[0] + 81, c[1] + 10, r == pair ? 0x50502810 : 0x28502810);
-            GuiGlyph.ink(gui, r.first, c[0] + 5, c[1] + 5, 3.4F, Glyph.mix(r.first.color, 0x2A1030, 0.4F), 1);
-            GuiGlyph.ink(gui, r.second, c[0] + 14, c[1] + 5, 3.4F, Glyph.mix(r.second.color, 0x2A1030, 0.4F), 1);
-            Component name = r.title();
-            small(gui, name.getVisualOrderText(), c[0] + 21, c[1] + 2.4F, INK, Math.min(0.64F, 59F / font.width(name)));
+    /** A line of ink that hasn't come back yet. */
+    private static void smear(GuiGraphics gui, float x, float y, float w, int seed) {
+        for (int k = 0; k < 3; k++) {
+            float a = x + w * k / 3, b = x + w * (k + 0.75F + 0.2F * Mth.sin(seed * 3 + k * 5)) / 3;
+            gui.fill((int) a, (int) y, (int) b, (int) y + 3, (int) (52 + 24 * Mth.sin(seed * 1.7F + k * 2.1F)) << 24 | 0x6A4A30);
+        }
+    }
+
+    private void question(GuiGraphics gui, float x, float y, float size, int color) {
+        small(gui, Component.literal("?").getVisualOrderText(), x - 2.5F * size, y - 4 * size, color, size);
+    }
+
+    private void infused(GuiGraphics gui, float mx, float my) {
+        for (int i = 0; i < Reaction.values().length; i++) {
+            Reaction r = Reaction.values()[i];
+            int[] c = infusedCell(i);
+            int x = c[0] + c[2] * 82, y = c[1];
+            if (i % 6 == 0)
+                small(gui, r.first.title().getVisualOrderText(), 20, y - 9, FAINT, 0.72F);
+            if (r == pair || mx >= x && mx < x + 80 && my >= y && my < y + 11)
+                gui.fill(x, y, x + 80, y + 11, r == pair ? 0x50502810 : 0x28502810);
+            if (!hinted(r)) {
+                smear(gui, x + 4, y + 4, 60, i);
+                continue;
+            }
+            boolean known = known(r);
+            GuiGlyph.ink(gui, r.first, x + 6, y + 5.5F, 3.6F, Glyph.mix(r.first.color, 0x2A1030, 0.4F), 1);
+            if (known)
+                GuiGlyph.ink(gui, r.second, x + 16, y + 5.5F, 3.6F, Glyph.mix(r.second.color, 0x2A1030, 0.4F), 1);
+            else
+                question(gui, x + 16, y + 5.5F, 0.85F, GOLD);
+            Component name = known ? r.title() : Component.literal("? ? ?");
+            small(gui, name.getVisualOrderText(), x + 24, y + 3, known ? INK : FAINT, Math.min(0.66F, 55F / font.width(name)));
+        }
+        gui.flush();
+    }
+
+    private void legends(GuiGraphics gui, float mx, float my, float now) {
+        for (int i = 0; i < Legend.values().length; i++) {
+            Legend l = Legend.values()[i];
+            int[] c = legendCell(i);
+            if (l == legend || mx >= c[0] && mx < c[0] + 162 && my >= c[1] && my < c[1] + 11)
+                gui.fill(c[0], c[1], c[0] + 162, c[1] + 11, l == legend ? 0x50502810 : 0x28502810);
+            gui.flush();
+            boolean open = earned(l);
+            gui.pose().pushPose();
+            gui.pose().translate(c[0] + 7, c[1] + 5.5F, 0);
+            gui.pose().mulPose(Axis.ZP.rotationDegrees(open ? now * 0.8F + i * 20 : i * 20));
+            Glow.square(Glow.ink(gui.bufferSource(), Glow.STAR), gui.pose(), 5.5F, open ? Glyph.mix(l.color, 0x2A1030, 0.35F) : 0xA89066, open ? 1 : 0.6F);
+            gui.pose().popPose();
+            if (open)
+                small(gui, l.title().getVisualOrderText(), c[0] + 18, c[1] + 2.4F, known(l) ? INK : GOLD, 0.8F);
+            else
+                smear(gui, c[0] + 18, c[1] + 4, 90, i);
         }
         gui.flush();
     }
@@ -257,12 +375,17 @@ public class GrimoireScreen extends Screen {
             if (k == current || mx >= c[0] && mx < c[0] + 80 && my >= c[1] && my < c[1] + 11)
                 gui.fill(c[0], c[1], c[0] + 80, c[1] + 11, k == current ? 0x50502810 : 0x28502810);
             gui.flush();
+            if (!hinted(k)) {
+                smear(gui, c[0] + 6, c[1] + 4, 56, i);
+                continue;
+            }
+            boolean known = known(k);
             if (k.isBlend()) {
                 dot(gui, c[0] + 6, c[1] + 5.5F, 3.8F, k.first.color);
                 dot(gui, c[0] + 12, c[1] + 5.5F, 3.8F, k.second.color);
             } else
-                dot(gui, c[0] + 8, c[1] + 5.5F, 5, k.color);
-            small(gui, plain(k), c[0] + 20, c[1] + 2.6F, INK, 0.7F);
+                dot(gui, c[0] + 8, c[1] + 5.5F, 5, known ? k.color : 0xA89066);
+            small(gui, known ? plain(k) : Component.literal("? ? ?").getVisualOrderText(), c[0] + 20, c[1] + 2.6F, known ? INK : FAINT, 0.7F);
         }
         gui.flush();
     }
@@ -271,10 +394,10 @@ public class GrimoireScreen extends Screen {
         return Component.translatable("current.gyromancy." + k.getSerializedName()).getVisualOrderText();
     }
 
-    private record Part(Component text, int color, float gap) {}
+    record Part(Component text, int color, float gap) {}
 
     /** Writes paragraphs down the right page, smaller when there are many. */
-    private void write(GuiGraphics gui, List<Part> parts, float y, float bottom) {
+    void write(GuiGraphics gui, List<Part> parts, float y, float bottom) {
         float size = 0.76F;
         for (; size > 0.5F; size -= 0.04F) {
             float high = 0;
@@ -309,6 +432,20 @@ public class GrimoireScreen extends Screen {
 
     private void explain(GuiGraphics gui, float now) {
         List<Part> parts = new java.util.ArrayList<>();
+        if (tab == LEGENDS) {
+            legend(gui, now, parts);
+            return;
+        }
+        if (tab == CURRENTS && !known(current)) {
+            String hint = current.isPure() ? "current.gyromancy." + current.getSerializedName() + ".hint" : current.isBlend() ? "gyromancy.book.hint.blend" : "gyromancy.book.hint.unison";
+            blank(gui, hinted(current) ? Component.translatable(hint) : null, now);
+            if (hinted(current) && current.isBlend()) {
+                dot(gui, 250, 60, 13, current.first.color);
+                dot(gui, 285, 60, 13, current.second.color);
+                question(gui, 320, 60, 2.4F, GOLD);
+            }
+            return;
+        }
         if (tab == CURRENTS) {
             String key = "current.gyromancy." + current.getSerializedName();
             if (current.isBlend()) {
@@ -334,7 +471,15 @@ public class GrimoireScreen extends Screen {
             write(gui, parts, 58, 200);
             return;
         }
-        if (tab == PAIRS || tab == CHARMS) {
+        if (tab == CHARMS) {
+            if (!known(pair)) {
+                blank(gui, hinted(pair) ? Component.translatable(pair.key() + ".hint") : null, now);
+                if (hinted(pair)) {
+                    rune(gui, pair.first, 265, 58, 15, 1);
+                    question(gui, 305, 58, 2.6F, GOLD);
+                }
+                return;
+            }
             List<Glyph> write = List.of(pair.first, pair.second);
             for (int i = 0; i < write.size(); i++) {
                 rune(gui, write.get(i), 220 + i * 36, 62, 15, unlocked(write.get(i)) ? 1 : 0.55F);
@@ -343,9 +488,13 @@ public class GrimoireScreen extends Screen {
                 small(gui, name.getVisualOrderText(), 220 + i * 36 - font.width(name) * size / 2, 80, INK, size);
             }
             paragraph(gui, pair.title(), 204, 24, 116, INK, 1, false);
-            parts.add(new Part(Component.translatable("reaction.gyromancy." + pair.name().toLowerCase(java.util.Locale.ROOT) + ".more"), INK, 8));
-            parts.add(new Part(Component.translatable(tab == CHARMS ? "gyromancy.book.charms.how" : "gyromancy.book.pairs.how"), FAINT, 0));
+            parts.add(new Part(Component.translatable(pair.key() + ".more"), INK, 8));
+            parts.add(new Part(Component.translatable("gyromancy.book.charms.how"), FAINT, 0));
             write(gui, parts, 94, 200);
+            return;
+        }
+        if (!hinted(selected)) {
+            blank(gui, null, now);
             return;
         }
         Glyph g = selected;
@@ -370,12 +519,62 @@ public class GrimoireScreen extends Screen {
         small(gui, Component.translatable("gyromancy.book.combines").getVisualOrderText(), 204, 170, GOLD, 0.7F);
         for (int i = 0; i < with.size(); i++) {
             Glyph other = with.get(i).first == g ? with.get(i).second : with.get(i).first;
-            boolean open = unlocked(other);
+            boolean open = known(with.get(i));
             float x = PARTNER_X + i * partnerStep(with.size());
             rune(gui, open ? other : Glyph.TURN, x, PARTNER_Y, 8, open ? 1 : 0);
             if (!open)
                 small(gui, Component.literal("?").getVisualOrderText(), x - 2.6F, PARTNER_Y - 4, 0xFFFFE9B0, 1);
         }
+    }
+
+    /** A page whose ink hasn't come back, with a hint when there is one. */
+    private void blank(GuiGraphics gui, Component hint, float now) {
+        float y = hint == null ? 44 : 128;
+        for (int i = 0; y < 196; i++, y += 10)
+            smear(gui, 206, y, 120 + 30 * Mth.sin(i * 2.4F + now * 0.01F), i + 40);
+        if (hint != null)
+            paragraph(gui, Component.literal("« ").append(hint).append(" »"), 285, 88, 150, INK, 0.8F, true);
+        else
+            paragraph(gui, Component.translatable("gyromancy.book.blank"), 285, 26, 150, FAINT, 0.8F, true);
+        gui.flush();
+    }
+
+    /** A feat gives the name, a riddle and the first glyph. The others are found by trying. */
+    private void legend(GuiGraphics gui, float now, List<Part> parts) {
+        Legend l = legend;
+        if (!earned(l)) {
+            blank(gui, Component.translatable(l.key() + ".feat"), now);
+            gui.pose().pushPose();
+            gui.pose().translate(285, 58, 0);
+            gui.pose().mulPose(Axis.ZP.rotationDegrees(now * 0.4F));
+            Glow.square(Glow.ink(gui.bufferSource(), Glow.STAR), gui.pose(), 22, 0xA89066, 0.7F);
+            gui.pose().popPose();
+            return;
+        }
+        boolean known = known(l);
+        gui.pose().pushPose();
+        gui.pose().translate(285, 60, 0);
+        gui.pose().mulPose(Axis.ZP.rotationDegrees(now * 0.5F));
+        Glow.square(Glow.ink(gui.bufferSource(), Glow.CIRCLE), gui.pose(), 42, Glyph.mix(l.color, 0x2A1030, 0.25F), 0.55F);
+        gui.pose().popPose();
+        gui.flush();
+        paragraph(gui, l.title(), 285, 20, 160, 0xFF000000 | Glyph.mix(l.color, 0x2A1030, 0.6F), 1.15F, true);
+        for (int i = 0; i < 3; i++) {
+            float x = 249 + i * 36;
+            if (known || i == 0)
+                rune(gui, l.glyphs.get(i), x, 60, 15, 1);
+            else {
+                rune(gui, Glyph.TURN, x, 60, 15, 0);
+                question(gui, x + 0.5F, 60, 1.8F, 0xFFFFE9B0);
+            }
+        }
+        parts.add(new Part(Component.translatable(l.key() + ".riddle").withStyle(net.minecraft.ChatFormatting.ITALIC), 0xFF7A4B2A, 6));
+        if (known) {
+            parts.add(new Part(Component.translatable(l.key() + ".more"), INK, 6));
+            parts.add(new Part(Component.translatable("gyromancy.book.legends.cost", l.cost), FAINT, 0));
+        } else
+            parts.add(new Part(Component.translatable("gyromancy.book.legends.how"), FAINT, 0));
+        write(gui, parts, 88, 204);
     }
 
     private static final float PARTNER_X = 213, PARTNER_Y = 187;
@@ -386,7 +585,7 @@ public class GrimoireScreen extends Screen {
 
     /** The combination under the mouse, on the page of a glyph. */
     private Reaction partnerAt(float mx, float my) {
-        if (!explaining || tab >= PAIRS || Math.abs(my - PARTNER_Y) > 8)
+        if (!explaining || tab >= CHARMS || JournalPages.chapter >= 0 || Math.abs(my - PARTNER_Y) > 8)
             return null;
         Glyph g = selected;
         List<Reaction> with = Arrays.stream(Reaction.values()).filter(r -> r.first == g || r.second == g).toList();
@@ -401,7 +600,7 @@ public class GrimoireScreen extends Screen {
     }
 
     private Glyph glyphAt(float mx, float my) {
-        if (tab >= PAIRS)
+        if (tab >= CHARMS)
             return null;
         List<Glyph> list = glyphs(tab);
         for (int i = 0; i < list.size(); i++) {
@@ -425,7 +624,8 @@ public class GrimoireScreen extends Screen {
             } else {
                 gui.blit(BOOK, c[0], c[1], 436, 0, 20, 20, 512, 256);
                 boolean open = unlocked(g);
-                GuiGlyph.ink(gui, g, c[0] + 10, c[1] + 10, 5.8F, open ? 0x6A4A30 : 0xA89066, open ? 0.55F + 0.3F * Mth.sin(now * 0.12F + i) : 0.75F);
+                if (hinted(g))
+                    GuiGlyph.ink(gui, g, c[0] + 10, c[1] + 10, 5.8F, open ? 0x6A4A30 : 0xA89066, open ? 0.55F + 0.3F * Mth.sin(now * 0.12F + i) : 0.75F);
                 if (lit)
                     gui.renderOutline(c[0], c[1], 20, 20, 0x60502810);
             }
@@ -441,6 +641,8 @@ public class GrimoireScreen extends Screen {
                 paragraph(gui, Component.translatable(open ? "gyromancy.book.draw" : "gyromancy.book.locked"), x, y + 30, w, open ? GOLD : FAINT, 0.8F, false);
             return;
         }
+        if (!hinted(selected))
+            return;
         if (!unlocked(selected)) {
             y = paragraph(gui, Component.translatable("gyromancy.book.locked"), x, y, w, FAINT, 0.85F, false) + 3;
             paragraph(gui, Component.literal("« ").append(selected.riddle()).append(" »"), x, y, w, INK, 0.75F, false);
@@ -504,7 +706,7 @@ public class GrimoireScreen extends Screen {
                 Glow.square(Glow.ink(gui.bufferSource(), Glow.STAR), gui.pose(), 38 * Glow.ease(since / 14), ink, 0.8F * (1 - since / 24));
                 gui.pose().popPose();
             }
-        } else if (!open) {
+        } else if (!open && hinted(selected)) {
             GuiGlyph.path(gui, onBoard(selected.path), BOARD_X, BOARD_Y, STEP, 0xA89066, 0.45F, 1.6F, 1);
         }
         if (!stroke.isEmpty()) {
@@ -671,7 +873,7 @@ public class GrimoireScreen extends Screen {
     }
 
     private void tooltip(GuiGraphics gui, float mx, float my, int mouseX, int mouseY) {
-        if (carried != null)
+        if (carried != null || journal.tooltip(gui, mx, my, mouseX, mouseY))
             return;
         int slot = explaining ? -1 : slotAt(mx, my);
         Glyph over = glyphAt(mx, my);
@@ -679,9 +881,9 @@ public class GrimoireScreen extends Screen {
             gui.renderComponentTooltip(font, List.of(ring[slot].title().withColor(ring[slot].lightColor()),
                     Component.translatable("gyromancy.book.remove").withColor(0x9A94A6)), mouseX, mouseY);
         else if (partnerAt(mx, my) != null)
-            gui.renderTooltip(font, partnerAt(mx, my).title(), mouseX, mouseY);
+            gui.renderTooltip(font, known(partnerAt(mx, my)) ? partnerAt(mx, my).title() : Component.literal("? ? ?"), mouseX, mouseY);
         else if (over != null)
-            gui.renderTooltip(font, over.title().withColor(over.lightColor()), mouseX, mouseY);
+            gui.renderTooltip(font, hinted(over) ? over.title().withColor(over.lightColor()) : Component.literal("? ? ?"), mouseX, mouseY);
     }
 
     // ------------------------------------------------------------------ the mouse
@@ -689,29 +891,40 @@ public class GrimoireScreen extends Screen {
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         float mx = (float) (x - left) / scale, my = (float) (y - top) / scale;
-        if (mx >= turnX() && mx < turnX() + 40 && my >= 18 && my < 34) {
+        if (journal.click(mx, my))
+            return true;
+        if (JournalPages.chapter < 0 && mx >= turnX() && mx < turnX() + 40 && my >= 18 && my < 34) {
             explaining = !explaining;
             play(Gyromancy.PAGE_SOUND.get(), 1, 0.6F);
             return true;
         }
-        for (int i = 0; i < TABS; i++)
+        for (int i = 0; i < tabCount(); i++)
             if (mx >= 19 + i * TAB_STEP && mx < 19 + (i + 1) * TAB_STEP && my >= 17 && my < 35) {
                 tab = i;
-                if (i < PAIRS)
-                    selected = glyphs(i).getFirst();
-                else {
+                JournalPages.chapter = -1;
+                if (i < CHARMS)
+                    selected = glyphs(i).stream().filter(this::hinted).findFirst().orElse(glyphs(i).getFirst());
+                else
                     explaining = true;
-                    if (i != CURRENTS && !pairsOf(i).contains(pair))
-                        pair = pairsOf(i).getFirst();
-                }
                 play(Gyromancy.PAGE_SOUND.get(), 1.2F, 0.5F);
                 return true;
             }
-        List<Reaction> all = tab == PAIRS || tab == CHARMS ? pairsOf(tab) : List.of();
-        for (int i = 0; i < all.size(); i++) {
-            int[] c = pairCell(i);
-            if (mx >= c[0] && mx < c[0] + 81 && my >= c[1] && my < c[1] + 10) {
-                pair = all.get(i);
+        if (JournalPages.chapter >= 0)
+            return super.mouseClicked(x, y, button);
+        for (int i = 0; tab == CHARMS && i < Reaction.values().length; i++) {
+            int[] c = infusedCell(i);
+            int x0 = c[0] + c[2] * 82;
+            if (mx >= x0 && mx < x0 + 80 && my >= c[1] && my < c[1] + 11) {
+                pair = Reaction.values()[i];
+                explaining = true;
+                play(Gyromancy.DOT_SOUND.get(), 1, 0.4F);
+                return true;
+            }
+        }
+        for (int i = 0; tab == LEGENDS && i < Legend.values().length; i++) {
+            int[] c = legendCell(i);
+            if (mx >= c[0] && mx < c[0] + 162 && my >= c[1] && my < c[1] + 11) {
+                legend = Legend.values()[i];
                 explaining = true;
                 play(Gyromancy.DOT_SOUND.get(), 1, 0.4F);
                 return true;
@@ -729,7 +942,7 @@ public class GrimoireScreen extends Screen {
         Reaction with = partnerAt(mx, my);
         if (with != null) {
             pair = with;
-            tab = with.isCharm() ? CHARMS : PAIRS;
+            tab = CHARMS;
             play(Gyromancy.PAGE_SOUND.get(), 1.2F, 0.5F);
             return true;
         }
@@ -780,7 +993,7 @@ public class GrimoireScreen extends Screen {
             }
             return true;
         }
-        if (button == 0 && tab < PAIRS && stroke.start((mx - BOARD_X) / STEP, (my - BOARD_Y) / STEP)) {
+        if (button == 0 && tab < CHARMS && stroke.start((mx - BOARD_X) / STEP, (my - BOARD_Y) / STEP)) {
             drawing = true;
             play(Gyromancy.DOT_SOUND.get(), 0.8F, 0.5F);
             return true;

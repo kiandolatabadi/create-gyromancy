@@ -38,6 +38,8 @@ public class SkyBeaconBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             BlockPos ruin = Ruins.confluence(server, pos);
+            if (player instanceof net.minecraft.server.level.ServerPlayer climber)
+                dev.gyromancy.glyph.Unlocks.award(climber, "beacon");
             player.displayClientMessage(Component.translatable("gyromancy.beacon.points", Math.round(Math.sqrt(ruin.distSqr(pos))), ruin.getY()), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

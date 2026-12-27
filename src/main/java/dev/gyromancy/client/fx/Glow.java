@@ -198,6 +198,34 @@ public final class Glow extends RenderType {
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 
+    private static final RenderType SOLID = create("gyromancy_solid", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+            CompositeState.builder().setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader)).setTransparencyState(NO_TRANSPARENCY).setCullState(NO_CULL)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE).setDepthTestState(LEQUAL_DEPTH_TEST).createCompositeState(false));
+
+    /** A ball that no light leaves. */
+    public static void ball(MultiBufferSource buffers, PoseStack pose, float r, int color) {
+        VertexConsumer vc = buffers.getBuffer(SOLID);
+        int rings = 20, sides = 32;
+        for (int i = 0; i < rings; i++)
+            for (int j = 0; j < sides; j++)
+                for (int k = 0; k < 4; k++) {
+                    float a = Mth.PI * (i + (k == 1 || k == 2 ? 1 : 0)) / rings - Mth.HALF_PI, b = Mth.TWO_PI * (j + (k > 1 ? 1 : 0)) / sides;
+                    vc.addVertex(pose.last(), Mth.cos(a) * Mth.cos(b) * r, Mth.sin(a) * r, Mth.cos(a) * Mth.sin(b) * r).setColor(0xFF000000 | color);
+                }
+    }
+
+    /** A flat ring facing +Z, with its texture running around. */
+    public static void ring(VertexConsumer vc, PoseStack pose, float inner, float outer, float turn, int inside, int outside, float alpha) {
+        int sides = 48;
+        for (int i = 0; i < sides; i++) {
+            float a = Mth.TWO_PI * i / sides, b = Mth.TWO_PI * (i + 1) / sides, u = i * 8F / sides + turn, v = (i + 1) * 8F / sides + turn;
+            vertex(vc, pose, Mth.cos(a) * inner, Mth.sin(a) * inner, 0, u, 0.9F, inside, alpha);
+            vertex(vc, pose, Mth.cos(b) * inner, Mth.sin(b) * inner, 0, v, 0.9F, inside, alpha);
+            vertex(vc, pose, Mth.cos(b) * outer, Mth.sin(b) * outer, 0, v, 0.1F, outside, 0);
+            vertex(vc, pose, Mth.cos(a) * outer, Mth.sin(a) * outer, 0, u, 0.1F, outside, 0);
+        }
+    }
+
     private Glow() {
         super("", DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 0, false, false, () -> {}, () -> {});
         throw new AssertionError();

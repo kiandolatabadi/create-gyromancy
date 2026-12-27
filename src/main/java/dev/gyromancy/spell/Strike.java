@@ -144,25 +144,14 @@ public final class Strike {
 
     private void apply(List<Entity> entities, List<Spot> blocks) {
         List<Runnable> perBlock = new ArrayList<>();
-        Reaction fused = shot.reaction();
-        if (fused != null) {
-            if (!quiet || rested(fused, 40))
-                Reactions.center(fused, this, entities);
-            for (Entity e : entities)
-                if (suits(shot.effects(), e))
-                    Reactions.entity(fused, this, e);
-            for (Spot s : blocks)
-                perBlock.add(() -> Reactions.block(fused, this, s));
-        } else {
-            Glyph effect = shot.effects().getFirst();
-            if (!quiet || pause(effect) > 0 && rested(effect, pause(effect)))
-                Effects.center(effect, this, entities);
-            for (Entity e : entities)
-                if (suits(shot.effects(), e))
-                    Effects.entity(effect, this, e, power);
-            for (Spot s : blocks)
-                perBlock.add(() -> Effects.block(effect, this, s, power));
-        }
+        Glyph effect = shot.effects().getFirst();
+        if (!quiet || pause(effect) > 0 && rested(effect, pause(effect)))
+            Effects.center(effect, this, entities);
+        for (Entity e : entities)
+            if (suits(shot.effects(), e))
+                Effects.entity(effect, this, e, power);
+        for (Spot s : blocks)
+            perBlock.add(() -> Effects.block(effect, this, s, power));
         work(perBlock, 0);
     }
 

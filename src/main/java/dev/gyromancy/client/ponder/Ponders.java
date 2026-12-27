@@ -589,7 +589,7 @@ public class Ponders implements PonderPlugin {
         Stage t = new Stage(b, u, "plate", 5);
         BlockPos table = Stage.at(2, 1, 2);
         ItemStack plate = new ItemStack(Stuff.PLATES.get(PlateItem.Grade.ETCHED).get());
-        plate.set(Gyromancy.RINGS.get(), Rings.EMPTY.with(true, List.of(Glyph.TOUCH, Glyph.FLAME, Glyph.PUSH)));
+        plate.set(Gyromancy.RINGS.get(), Rings.EMPTY.with(true, List.of(Glyph.TOUCH, Glyph.FLAME)));
         Vec3 hand = u.vector().of(2.5, 3, 2.5);
         t.s.overlay().showControls(hand, Pointing.DOWN, 60).withItem(plate);
         t.say(hand);

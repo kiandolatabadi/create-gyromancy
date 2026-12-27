@@ -207,6 +207,9 @@ def data():
     for deed, icon in (("withered", "minecraft:wither_rose"), ("creepers", "minecraft:creeper_head"), ("half_heart", "minecraft:golden_apple"), ("tamer", "minecraft:lead")):
         save_json(DATA + f"/advancement/deeds/{deed}.json", {"parent": "gyromancy:deeds/root", "display": {"icon": {"id": icon}, "title": {"translate": f"advancements.gyromancy.{deed}.title"},
                   "description": {"translate": f"advancements.gyromancy.{deed}.desc"}, "hidden": True, "frame": "goal"}, "criteria": {"deed": {"trigger": "minecraft:impossible"}}})
+    # Steps of the journey that no item shows. The journal and the quests read them; they stay out of the advancement screen.
+    for deed in ["feel_" + c for c in ("wind", "tide", "deep", "sky", "ember", "void")] + ["stone", "beacon", "keeper", "unison", "fall", "warden", "wither"]:
+        save_json(DATA + f"/advancement/deeds/{deed}.json", {"parent": "gyromancy:deeds/root", "criteria": {"deed": {"trigger": "minecraft:impossible"}}})
 
 
 def main():

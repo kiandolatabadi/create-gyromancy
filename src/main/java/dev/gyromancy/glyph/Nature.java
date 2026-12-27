@@ -22,39 +22,33 @@ public final class Nature {
     private static final Set<Glyph> WHOLE = EnumSet.of(LIGHT, SEEK, SHADE, SILENCE, CONDENSE, STRIP, REVERT, APPLY, VEIL, TRANSFORM, GENERATE, YIELD);
     private static final Set<Glyph> HARSH = EnumSet.of(FLAME, EXPLODE, STORM, PUSH, SCATTER, FROST, HARM, WITHER, PULL, SLAM, IMPLODE, EXPOSE, PARCH, BREAK, WATER);
 
-    private static final Set<Reaction> ON_CREATURES_ONLY = EnumSet.of(Reaction.SINGULARITY, Reaction.SUNLANCE, Reaction.LIFESTEAL, Reaction.SECOND_WIND, Reaction.STASIS, Reaction.DISARM, Reaction.BRITTLE);
-    private static final Set<Reaction> ON_BLOCKS_ONLY = EnumSet.of(Reaction.MOTHERLODE, Reaction.QUIET_BLAST);
-    private static final Set<Reaction> WITH_ITEMS = EnumSet.of(Reaction.HOT_HARVEST, Reaction.CLEAN_MINING, Reaction.DOUBLED_ALCHEMY);
-    private static final Set<Reaction> LASTING_PAIRS = EnumSet.of(Reaction.FIREWAVE, Reaction.FREEZING_GALE, Reaction.ICE_BRIDGE, Reaction.CHAIN_SHOCK, Reaction.SUNLANCE, Reaction.SECOND_WIND,
-            Reaction.ROT_BLOOM, Reaction.STASIS, Reaction.DISARM, Reaction.POTION_MIST, Reaction.BRITTLE, Reaction.FORTRESS, Reaction.FIRE_BOLT, Reaction.ICE_SHARD, Reaction.FIRE_BEAM,
-            Reaction.PORTAL, Reaction.UPDRAFT);
-    private static final Set<Reaction> WHOLE_PAIRS = EnumSet.of(Reaction.DECOY, Reaction.HUNTERS_SIGHT, Reaction.ICE_BRIDGE, Reaction.SUPPLY_DROP, Reaction.STASIS, Reaction.HOT_HARVEST,
-            Reaction.DOUBLED_ALCHEMY, Reaction.LIVING_RAIN, Reaction.BLINK_BOLT, Reaction.SHOOTING_STAR, Reaction.PORTAL, Reaction.WARD_ORBIT, Reaction.MAGNET, Reaction.FIREFLIES);
+    /** Infused spells that last, so Longer behind the effect means something, and those that Stronger can't improve. */
+    private static final Set<Reaction> LASTING_ONES = EnumSet.of(Reaction.FIRE_BOLT, Reaction.ICE_SHARD, Reaction.FIRE_BEAM, Reaction.PORTAL, Reaction.UPDRAFT, Reaction.ICE_BRIDGE);
+    private static final Set<Reaction> WHOLE_ONES = EnumSet.of(Reaction.BLINK_BOLT, Reaction.PORTAL, Reaction.ICE_BRIDGE, Reaction.WARD_ORBIT, Reaction.MAGNET, Reaction.FROST_STEP, Reaction.LIVING_RING);
 
     /** Whether a filter leaves anything for these effects to work on. */
-    static boolean works(Glyph filter, List<Glyph> effects, @Nullable Reaction fused) {
+    static boolean works(Glyph filter, List<Glyph> effects) {
         if (effects.isEmpty())
             return true;
-        boolean pair = fused != null && !fused.isCharm();
         return switch (filter) {
-            case ENEMIES, ALLIES -> pair ? !ON_BLOCKS_ONLY.contains(fused) && fused != Reaction.HOT_HARVEST && fused != Reaction.DOUBLED_ALCHEMY : !NO_CREATURE.contains(effects.getFirst());
-            case CROPS, ORES -> pair ? !ON_CREATURES_ONLY.contains(fused) && fused != Reaction.HOT_HARVEST : !NO_BLOCK.contains(effects.getFirst());
-            default -> pair ? WITH_ITEMS.contains(fused) : ON_ITEMS.contains(effects.getFirst());
+            case ENEMIES, ALLIES -> !NO_CREATURE.contains(effects.getFirst());
+            case CROPS, ORES -> !NO_BLOCK.contains(effects.getFirst());
+            default -> ON_ITEMS.contains(effects.getFirst());
         };
     }
 
-    static boolean touchesCreatures(List<Glyph> effects, @Nullable Reaction fused) {
-        return fused != null ? !ON_BLOCKS_ONLY.contains(fused) : !NO_CREATURE.contains(effects.getFirst());
+    static boolean touchesCreatures(List<Glyph> effects) {
+        return !NO_CREATURE.contains(effects.getFirst());
     }
 
-    /** Whether a setting changes anything about these effects. */
+    /** Whether a setting changes anything about this effect. */
     static boolean suits(Glyph setting, List<Glyph> effects, @Nullable Reaction fused) {
         Glyph e = effects.getFirst();
         return switch (setting) {
-            case LONGER -> fused != null ? LASTING_PAIRS.contains(fused) : LASTING.contains(e);
-            case STRONGER -> fused != null ? !WHOLE_PAIRS.contains(fused) : !WHOLE.contains(e);
-            case GENTLE -> effects.stream().anyMatch(HARSH::contains);
-            case CHAIN -> fused != null ? !fused.isCharm() && !ON_BLOCKS_ONLY.contains(fused) : !NO_CREATURE.contains(e);
+            case LONGER -> fused != null ? LASTING_ONES.contains(fused) : LASTING.contains(e);
+            case STRONGER -> fused != null ? !WHOLE_ONES.contains(fused) : !WHOLE.contains(e);
+            case GENTLE -> HARSH.contains(e);
+            case CHAIN -> fused == null && !NO_CREATURE.contains(e);
             default -> false;
         };
     }

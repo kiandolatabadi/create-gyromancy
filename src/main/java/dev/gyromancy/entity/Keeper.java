@@ -229,6 +229,7 @@ public class Keeper extends PathfinderMob {
             enter(Phase.FREED);
             p.displayClientMessage(Component.translatable("gyromancy.keeper.freed"), false);
             p.setData(Stuff.KEEPER_FATE, 1);
+            dev.gyromancy.glyph.Unlocks.award(p, "keeper");
             spawnAtLocation(Stuff.HEARTGLASS.get());
             var scale = getAttribute(Attributes.SCALE);
             if (scale != null)
@@ -241,6 +242,7 @@ public class Keeper extends PathfinderMob {
 
     private void slain(ServerPlayer player) {
         player.setData(Stuff.KEEPER_FATE, 2);
+        dev.gyromancy.glyph.Unlocks.award(player, "keeper");
         spawnAtLocation(Stuff.HEARTGLASS.get());
         spawnAtLocation(Stuff.KEEPER_HALO.get());
         MobSpells.show((ServerLevel) level(), FxKind.PILLAR, position(), new Vec3(0, 1, 0), 4, Glyph.WITHER, 40);

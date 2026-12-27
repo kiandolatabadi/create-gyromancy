@@ -279,16 +279,16 @@ final class Photos {
         magic("n-singularity", "touch bolt impact self storm implode", 13050, me, r(4.6, 2, 2.2), side, view, 24, 5);
         magic("n-rain", "touch area area longer flame", 13000, me, front, low, r(5, 3.6, 2), 80, 3);
         magic("n-wall", "touch area area faster frost", 12950, me, r(8, 1, 1), side, view, 26, 3);
-        magic("n-burst", "self area area flame push", 13050, r(9, 1, 1), r(3, 2.2, 1), r(16.4, 2.6, 5.4), r(7, 2.2, 0), 6, 3);
+        magic("n-burst", "self area area flame", 13050, r(9, 1, 1), r(3, 2.2, 1), r(16.4, 2.6, 5.4), r(7, 2.2, 0), 6, 3);
         magic("n-dome", "self area longer shield", 12950, r(9, 1, 1), r(16, 2.4, 4), r(16.6, 1.7, 4.4), r(8.4, 2.9, 0.6), 46, 0);
         magic("n-orbit", "self orbit split shield", 13050, r(9, 1, 1), r(16, 2.4, 3), r(13.4, 1.7, 3.4), r(8.6, 2.1, 0.8), 24, 0);
         magic("n-portal", "touch beam blink", 12950, r(15, 1, 1), r(1, 6, -9), r(19.6, 2.4, 4.6), r(9, 2.8, -2), 30, 0);
         // One spell, from the wand to the blast.
-        prepare("touch bolt impact self area flame push", 13050, me, r(4.6, 2, 2.2), side, view, 5);
+        prepare("touch bolt impact self area flame", 13050, me, r(4.6, 2, 2.2), side, view, 5);
         t.then(30, () -> {});
         show.film("f-blast", 40, k -> {
             if (k == 5)
-                cast("touch bolt impact self area flame push", me, r(4.6, 2, 2.2));
+                cast("touch bolt impact self area flame", me, r(4.6, 2, 2.2));
         });
         t.then(2, () -> {
             actor(null, null, null);

@@ -33,7 +33,6 @@ public class SpellZone extends SpellEntity {
     private Reaction charm;
     private boolean released;
     private int work, touched;
-    private BlockPos lamp;
     private List<Spot> blocks = List.of();
     private final Map<Entity, Integer> rest = new HashMap<>();
     private record Step(Vec3 at, int until) {}
@@ -208,8 +207,17 @@ public class SpellZone extends SpellEntity {
                     Vec3 way = position().add(0, 0.8, 0).subtract(e.position());
                     Effects.drag(e, way.normalize().scale(Math.min(0.5, way.length() * 0.2)).subtract(e.getDeltaMovement().scale(0.5)));
                 }
-        if (charm == Reaction.FIREFLIES && tickCount % 4 == 0)
-            lamp(BlockPos.containing(position().add(0, 1.2, 0)));
+        if (charm == Reaction.SAW_RING && tickCount % 2 == 0)
+            saw();
+        if (charm == Reaction.FROST_STEP)
+            freeze();
+        if (charm == Reaction.LIVING_RING && tickCount % 6 == 0) {
+            Strike k = Strike.context(src, shot, position(), src.dir(), 4, Strike.Reach.BALL);
+            List<Spot> plants = Targets.ball(position(), 4.5F).stream().filter(s -> level().getBlockState(s.pos()).getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock
+                    && !level().getBlockState(s.pos()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)).toList();
+            if (!plants.isEmpty())
+                Effects.grow(k, plants.get(random.nextInt(plants.size())).pos());
+        }
         if (charm == Reaction.GUARDIANS && tickCount % 10 == 0)
             Targets.around(src, position().add(0, 1, 0), 9).stream().filter(e -> Targets.isEnemy(src.caster(), e))
                     .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(this))).ifPresent(e -> {
@@ -223,26 +231,37 @@ public class SpellZone extends SpellEntity {
     /** The blow of a guardian: a plain Harm, whatever the orbit carries. */
     private static final Shot GUARD = new Shot(Glyph.TOUCH, Glyph.CLOSEST, null, List.of(), List.of(Glyph.HARM), List.of(), null, null, 0, 0, 1);
 
-    /** Fireflies carry an invisible lamp along. */
-    private void lamp(@Nullable BlockPos to) {
-        if (to != null && to.equals(lamp))
-            return;
-        if (lamp != null && level().getBlockState(lamp).is(net.minecraft.world.level.block.Blocks.LIGHT))
-            level().removeBlock(lamp, false);
-        lamp = null;
-        if (to != null && level().getBlockState(to).isAir()) {
-            level().setBlockAndUpdate(to, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState());
-            lamp = to;
+    /** Eats whatever stands in the ring, from the feet up. */
+    private void saw() {
+        Strike k = Strike.context(src, shot, position(), src.dir(), size(), Strike.Reach.BALL);
+        BlockPos feet = BlockPos.containing(position().add(0, 0.4, 0));
+        int r = Mth.ceil(size()), left = 6;
+        for (BlockPos p : BlockPos.betweenClosed(feet.offset(-r, 0, -r), feet.offset(r, 2, r)))
+            if (left > 0 && p.getCenter().multiply(1, 0, 1).distanceTo(position().multiply(1, 0, 1)) < size() + 0.3 && Loot.breakBlock(k, p.immutable(), 0))
+                left--;
+    }
+
+    /** Water and lava hold for a few seconds under whoever carries the ring. */
+    private void freeze() {
+        Strike k = Strike.context(src, shot, position(), src.dir(), 3, Strike.Reach.FLAT);
+        BlockPos below = BlockPos.containing(position().add(0, -0.4, 0));
+        if (center instanceof LivingEntity l && tickCount % 20 == 1)
+            Effects.give(l, net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 60, 0);
+        for (BlockPos q : BlockPos.betweenClosed(below.offset(-3, 0, -3), below.offset(3, 0, 3))) {
+            BlockPos p = q.immutable();
+            var fluid = level().getFluidState(p);
+            if (!fluid.isSource() || !level().getBlockState(p).liquid() || !level().isEmptyBlock(p.above()) || !Effects.mayChange(k, p))
+                continue;
+            if (fluid.is(net.minecraft.tags.FluidTags.WATER)) {
+                level().setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.FROSTED_ICE.defaultBlockState());
+                level().scheduleTick(p, net.minecraft.world.level.block.Blocks.FROSTED_ICE, 80 + random.nextInt(60));
+            } else if (Effects.ward(k, p, 200))
+                Later.in(src.level(), 100, () -> {
+                    if (level().getBlockState(p).is(Gyromancy.WARD_GLASS.get()))
+                        level().setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+                });
         }
     }
-
-    @Override
-    public void remove(RemovalReason reason) {
-        if (!level().isClientSide)
-            lamp(null);
-        super.remove(reason);
-    }
-
     private void trail() {
         Vec3 here = position();
         if (steps.isEmpty() || steps.getLast().at.distanceToSqr(here) > 0.8) {

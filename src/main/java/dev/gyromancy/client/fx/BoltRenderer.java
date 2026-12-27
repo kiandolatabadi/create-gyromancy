@@ -39,6 +39,33 @@ public class BoltRenderer extends EntityRenderer<SpellBolt> {
             Glow.ribbon(line, pose, last, p, eye, size * 0.85F * a, size * 0.85F * b, Glyph.mix(second, 0xFFFFFF, 0.5F), a, b, 0, 1);
             last = p;
         }
+        Glyph inside = bolt.glyphs().size() == 1 ? bolt.glyphs().getFirst() : null;
+        if (inside == Glyph.PULL && bolt.getOwner() != null) {
+            // A chain, back to whoever threw it.
+            Vec3 hand = bolt.getOwner().getPosition(partial).add(0, 1.1, 0).subtract(here);
+            int links = Mth.clamp((int) (hand.length() * 2), 2, 90);
+            for (int i = 0; i < links; i += 2)
+                Glow.ribbon(line, pose, hand.scale(i / (double) links), hand.scale((i + 1.2) / links), eye, 0.05F, 0.05F, i % 4 == 0 ? 0xFFFFFF : color, 0.95F, 0.95F, 0, 1);
+        }
+        if (inside == Glyph.SLAM) {
+            Glow.sprite(Glow.ink(buffers, Glow.GLOW), pose, Vec3.ZERO, camera, size * 4.6F, 0x1C1613, 1);
+            Glow.sprite(Glow.ink(buffers, Glow.GLOW), pose, new Vec3(0, size * 0.6, 0), camera, size * 2, 0x8A7560, 0.8F);
+        }
+        if (inside == Glyph.FLAME)
+            for (int i = 0; i < 5; i++)
+                Glow.sprite(Glow.add(buffers, Glow.GLOW), pose, move.scale(-0.22 * i).add(Mth.sin(time * 1.9F + i * 2) * 0.09, Mth.cos(time * 2.3F + i) * 0.09, 0), camera, size * (4 - i * 0.6F), i % 2 == 0 ? 0xFF7A1F : 0xFFC93C, 0.6F);
+        if (inside == Glyph.BREAK || inside == Glyph.FROST) {
+            pose.pushPose();
+            Glow.face(pose, move.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : move);
+            for (int i = 0; i < 4; i++) {
+                pose.pushPose();
+                pose.translate(0, 0, size * (3 - i * 1.7F));
+                pose.mulPose(Axis.ZP.rotationDegrees((time * 40 + i * 22) * turn));
+                Glow.square(Glow.add(buffers, inside == Glyph.BREAK ? Glow.STAR : Glow.HEX), pose, size * (1.2F + i * 1.1F), i % 2 == 0 ? color : 0xFFFFFF, 0.85F);
+                pose.popPose();
+            }
+            pose.popPose();
+        }
         Glow.sprite(Glow.add(buffers, Glow.GLOW), pose, Vec3.ZERO, camera, size * 5.2F, color, 0.75F);
         Glow.sprite(Glow.ink(buffers, Glow.GLOW), pose, Vec3.ZERO, camera, size * 2.2F, second, 0.95F);
         Glow.sprite(Glow.add(buffers, Glow.GLOW), pose, Vec3.ZERO, camera, size * 1.9F, 0xFFFFFF, 1);

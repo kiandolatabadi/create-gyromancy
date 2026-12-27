@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.gyromancy.glyph.Ring.Problem;
 import dev.gyromancy.glyph.Ring.Reading;
 import dev.gyromancy.glyph.Spell.Shot;
+import dev.gyromancy.spell.Legend;
 import dev.gyromancy.spell.Reaction;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,6 +31,54 @@ class RingTest {
         assertEquals(Problem.NONE, r.problem(), names);
         assertEquals(1, r.turns().size(), names);
         return (Shot) r.turns().getFirst();
+    }
+
+    /** Every ring that the page of the mod tells players to copy. */
+    @Test
+    void ringsOfThePage() {
+        for (String r : new String[] {
+            "touch bolt flame",
+            "self mend",
+            "touch light",
+            "touch break",
+            "pair touch area break gather",
+            "touch bolt break",
+            "self area seek",
+            "touch break gentle",
+            "touch longer longer break",
+            "touch items mend",
+            "pair touch area longer water grow",
+            "touch area area crops yield",
+            "self area area gather",
+            "pair self area items flame gather",
+            "touch bolt pull",
+            "self lift",
+            "touch beam frost",
+            "touch beam blink",
+            "touch beam lift",
+            "touch bolt impact pair self area flame push",
+            "touch bolt split split homing",
+            "touch beam mend",
+            "touch bolt impact trio self slow expose storm",
+            "touch area stronger storm",
+            "self area longer shield",
+            "self longer shield",
+            "self orbit seek",
+            "touch harm",
+            "pair self area area flame push",
+            "touch area area longer flame",
+            "touch area area faster frost",
+            "self area longer shield",
+            "self orbit split shield",
+            "touch beam area storm",
+            "touch area area stronger storm",
+            "pair touch flame grow",
+            "pair touch flame push",
+            "self area area longer crops grow",
+            "touch bolt impact self grow",
+            "touch bolt longer",
+            "touch enemies harm"})
+            assertEquals(Problem.NONE, read(r).problem(), r);
     }
 
     /** The four examples written in the plan. */
@@ -65,26 +114,43 @@ class RingTest {
         assertEquals(Problem.EMPTY, Ring.read(List.of()).problem());
     }
 
-    /** The order of a combination doesn't matter, and every combination can be written. */
     @Test
-    void combinations() {
-        for (Reaction r : Reaction.values()) {
-            String target = r.first == Glyph.ORBIT ? "self " : "touch ";
-            assertEquals(r, shot(target + r.first + " " + r.second).reaction(), r.name());
-            if (!r.isCharm())
-                assertEquals(r, shot(target + r.second + " " + r.first).reaction(), r.name());
+    void infusedSpellsAndLegends() {
+        for (Reaction r : Reaction.values())
+            assertEquals(r, shot((r.first == Glyph.ORBIT ? "self " : "touch ") + r.first + " " + r.second).reaction(), r.name());
+        Set<Set<Glyph>> seen = new HashSet<>();
+        for (Legend l : Legend.values()) {
+            assertTrue(seen.add(new HashSet<>(l.glyphs)), l.name() + " has the words of another");
+            assertEquals(l, shot("touch " + l.glyphs.get(2) + " " + l.glyphs.get(0) + " " + l.glyphs.get(1)).legend(), l.name());
+            assertEquals(l.cost, Math.round(10 * shot("self " + l.glyphs.get(0) + " " + l.glyphs.get(1) + " " + l.glyphs.get(2)).price()), l.name());
         }
+    }
+
+    /** Pair and Trio: one target is enough for all of their effects. */
+    @Test
+    void groupsShareTheirTarget() {
+        for (String s : List.of("trio self mend hasten shield", "pair self area items flame gather", "pair touch flame touch gather", "touch bolt impact trio self flame slow push", "pair touch area flame longer frost stronger", "pair touch bolt flame frost")) {
+            Reading r = read(s);
+            assertEquals(Problem.NONE, r.problem(), s);
+            assertEquals(1, r.turns().size(), s);
+        }
+        Spell.Together both = (Spell.Together) read("pair self area items flame gather").turns().getFirst();
+        assertTrue(((Shot) both.spells().get(0)).sharesAim((Shot) both.spells().get(1)));
+        assertEquals("NO_LEGEND 1", read("touch flame grow push").problem() + " " + read("touch flame grow push").at());
+        assertEquals("LEGEND_ALONE", read("touch area slam explode flame").problem().name());
+        assertEquals("LEGEND_PLAIN", read("touch slam explode flame stronger").problem().name());
+        assertEquals("LOOSE_GROUP", read("trio self flame push").problem().name());
     }
 
     /** Every ring that the page of the mod shows. */
     @Test
     void theSpellBookOnThePageWorks() {
         for (String s : List.of("touch bolt flame", "self mend", "touch light", "touch break",
-                "touch area gather break", "self area seek", "touch break gentle", "touch longer longer break",
-                "touch items mend", "touch area longer water grow", "touch area area crops yield", "self area area gather",
-                "self area flame gather", "touch longer pull lift", "self seek lift", "touch beam blink",
-                "touch beam lift", "touch bolt impact self area flame push", "touch bolt split split homing", "closest mend harm",
-                "touch bolt impact self storm implode", "touch area stronger storm", "self area longer shield", "self longer shield",
+                "touch bolt break", "self area seek", "touch break gentle", "touch longer longer break",
+                "touch items mend", "touch area longer grow", "touch area area crops yield", "self area area gather",
+                "touch bolt pull", "touch beam blink", "touch beam frost", "self orbit break",
+                "touch beam lift", "touch bolt impact self area flame", "touch bolt split split homing", "touch beam mend",
+                "touch bolt impact self implode", "touch area stronger storm", "self area longer shield", "self longer shield",
                 "self orbit seek", "touch harm"))
             shot(s);
     }

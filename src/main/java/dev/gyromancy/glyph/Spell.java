@@ -1,5 +1,6 @@
 package dev.gyromancy.glyph;
 
+import dev.gyromancy.spell.Legend;
 import dev.gyromancy.spell.Reaction;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,13 +32,22 @@ public sealed interface Spell {
     /** The first shot that leaves. */
     Shot first();
 
+    /** Every infused spell and every Legend in this spell and in what it carries. */
+    void collectNames(List<Reaction> spells, List<Legend> legends);
+
+    default boolean isLegendary() {
+        List<Legend> found = new ArrayList<>();
+        collectNames(new ArrayList<>(), found);
+        return !found.isEmpty();
+    }
+
     /**
      * One target, and what happens there.
      * @param shape     the form that the target took, or the projectile that flies there. The names of forms are glyphs too: Rain, Wall, Dome...
      * @param target    Touch, Self or Closest
      * @param filter    what may be touched, or null for everything
      * @param shaping   settings of the form or of the projectile. Those that made the form are already used up.
-     * @param effects   none, one, or two that fuse
+     * @param effects   none, one, or the three of a Legend
      * @param modifiers settings of the effect
      */
     record Shot(Glyph shape, Glyph target, @Nullable Glyph filter, List<Glyph> shaping, List<Glyph> effects, List<Glyph> modifiers,
@@ -76,7 +86,27 @@ public sealed interface Spell {
         /** What its glyphs have fused into, or null. */
         @Nullable
         public Reaction reaction() {
-            return effects.size() == 2 ? Reaction.of(effects.get(0), effects.get(1)) : effects.size() == 1 && isProjectile() ? Reaction.of(shape, effects.getFirst()) : null;
+            return effects.size() == 1 && isProjectile() ? Reaction.of(shape, effects.getFirst()) : null;
+        }
+
+        @Nullable
+        public Legend legend() {
+            return effects.size() == 3 ? Legend.of(effects) : null;
+        }
+
+        /** Whether another spell of the same group aims at the very same place. */
+        public boolean sharesAim(Shot other) {
+            return shape == other.shape && target == other.target && filter == other.filter && shaping.equals(other.shaping);
+        }
+
+        @Override
+        public void collectNames(List<Reaction> spells, List<Legend> legends) {
+            if (reaction() != null)
+                spells.add(reaction());
+            if (legend() != null)
+                legends.add(legend());
+            if (payload != null)
+                payload.collectNames(spells, legends);
         }
 
         public int copies() {
@@ -125,6 +155,11 @@ public sealed interface Spell {
         @Override
         public void collectEffects(List<Glyph> into) {
             spells.forEach(s -> s.collectEffects(into));
+        }
+
+        @Override
+        public void collectNames(List<Reaction> found, List<Legend> legends) {
+            spells.forEach(s -> s.collectNames(found, legends));
         }
 
         @Override

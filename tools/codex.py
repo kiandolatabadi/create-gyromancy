@@ -26,7 +26,7 @@ D = {
  "SLAM": {"Creatures": "Smashed down: 3 damage, plus up to 12 for the height of the fall.", "Blocks": "Stone, cobblestone, gravel, sand: one step finer. Cracks stone bricks.", "Items": "Pressed into sheets."},
  "IMPLODE": {"Creatures": "Dragged to one point from 5 blocks around, 3 damage.", "Blocks": "Digs out a small ball. With Gentle it digs nothing."},
  "BREAK": {"Creatures": "2 damage, wears armor down by 20, knocks a shield away.", "Blocks": "Mines like iron. One Stronger digs like diamond, two like netherite.", "Items": "Milled."},
- "REVERT": {"Creatures": "Removes every potion effect, good or bad. Cures zombie villagers.", "Blocks": "One step back: stone to cobblestone, sandstone to sand, glass to sand, bricks to stone. Copper loses one stage of rust."},
+ "REVERT": {"Creatures": "Removes every potion effect, good or bad. Cures zombie villagers. On yourself, puts back the last 32 blocks you broke with magic, from your inventory. Near the wound of a Legend, closes it for free.", "Blocks": "One step back: stone to cobblestone, sandstone to sand, glass to sand, bricks to stone. Copper loses one stage of rust."},
  "CONDENSE": {"Creatures": "Shrunk for 10 seconds, half the attack damage.", "Items": "Packed 9 to 1 or 4 to 1, like a crafting grid."},
  "GATHER": {"Creatures": "Pulled in gently.", "Items": "Items and experience fly to you."},
  "STRIP": {"Creatures": "Loses its good effects. Sheep are sheared.", "Blocks": "Strips logs, scrapes copper, takes wax off."},
@@ -66,54 +66,9 @@ D = {
  "IMPACT": {"Releases": "The spell written after it, where this one hits.", "Good to know": "The new spell starts with its own target. Self is then what was hit."},
  "TIMER": {"Releases": "The spell written after it one second later, wherever this one is by then."},
  "FADE": {"Releases": "The spell written after it when this one ends: at the end of a flight, or when an Aura or a Dome goes out."},
- "PAIR": {"Does": "The next two spells leave together. Each one has its own target.", "Good to know": "Also works right after a trigger."},
- "TRIO": {"Does": "The next three spells leave together. Each one has its own target."},
+ "PAIR": {"Does": "Write it before a target, then two effects: both happen, one after the other, to the same thing. Pair · Self · Area · Items · Flame · Gather smelts what lies around, then collects it.", "Good to know": "A new target gives the second effect a place of its own. Also works right after a trigger."},
+ "TRIO": {"Does": "Like Pair, with three effects. Touch · Bolt · Impact · Trio · Self, then three effects: all of them where the bolt lands."},
 }
-# Combinations: what each pair becomes.
-PAIRS = {
-  "clean_mining": "Mines, and every drop flies into your inventory.",
-  "motherlode": "Mines, and packs the drops into blocks on the spot.",
-  "quiet_blast": "Digs out a ball 5 blocks wide, wider with Stronger, without a sound and without hurting anyone.",
-  "undo": "Puts back the last 32 blocks you broke with magic. Takes the blocks from your inventory.",
-  "hot_harvest": "Smelts dropped items and brings them to you.",
-  "doubled_alchemy": "Polishes dropped items and doubles the result.",
-  "supply_drop": "Refills your hotbar from the nearest chest, and brings some food.",
-  "living_rain": "Waters farmland and grows crops four times over. Best as a Rain.",
-  "rot_bloom": "5 damage and Wither II. Crops around the victim grow.",
-  "second_wind": "Heals 8, then Regeneration II, Speed II and Haste II.",
-  "fortress": "Ward glass that stays 7 minutes, and a stronger shield.",
-  "potion_mist": "Turns the potion in your other hand into a cloud for 15 seconds.",
-  "grapple": "Pulls you to the point you hit.",
-  "guided_flight": "Launches you where you look, with a soft landing.",
-  "ice_bridge": "A bridge 3 wide and 22 long grows ahead of you, for 18 seconds.",
-  "phase_step": "Blink 10 blocks and take no damage for 3 seconds.",
-  "decoy": "Leaves a copy of you for 7 seconds, hides you for 6, and blinks you away.",
-  "hunters_sight": "Night vision, invisibility, and every creature within 48 blocks glows.",
-  "firewave": "A much harder shove, 6 damage and 7 seconds of fire.",
-  "freezing_gale": "4 damage, frozen solid, almost unable to move for 10 seconds.",
-  "steam_burst": "6 damage and a push, in a cloud of steam.",
-  "chain_shock": "Soaks enemies within 7 blocks. 8 damage, and the same to 6 more.",
-  "singularity": "A point that drags everything in from 9 blocks for 2 seconds, and shocks it.",
-  "meteor": "A blast from the sky. With Self, you dive, and the blast is where you land.",
-  "sunlance": "22 damage to the undead, 8 to anything else.",
-  "lifesteal": "7 damage, and you heal 60% of it.",
-  "stasis": "Stops creatures for 8 seconds, and arrows in the air vanish.",
-  "disarm": "4 damage. The target drops its weapon and loses half its armor.",
-  "brittle": "No armor at all for 8 seconds, and 3 damage.",
-  "fire_bolt": "Sets what it hits on fire for 2 seconds. Lights and melts blocks.",
-  "ice_shard": "Slows what it hits for 3 seconds. Freezes water.",
-  "blink_bolt": "You arrive where the bolt lands.",
-  "shooting_star": "The bolt sows lights along its way.",
-  "fire_beam": "A second of fire, and it smelts the items lying where it ends.",
-  "arc_beam": "The spark jumps to one more enemy for 2 damage.",
-  "portal": "Two openings, in front of you and at the end of the beam, for 10 seconds. Everything can walk through, both ways.",
-  "updraft": "A stream of air along the beam for 10 seconds. Whoever enters is carried to its end and lands softly.",
-  "ward_orbit": "The lights stop arrows and absorb blows.",
-  "magnet": "Items and experience around come to you.",
-  "fireflies": "The lights go with you and light your way.",
-  "guardians": "When an enemy comes near, a light leaves the circle and dives at it.",
-}
-
 LABELS = {"Creatures": "Créatures", "Blocks": "Blocs", "Items": "Objets", "Good to know": "Bon à savoir", "Where": "Où", "With Longer": "Avec Durée", "With Area": "Avec Zone", "With Faster": "Avec Vitesse",
           "After a trigger": "Après un déclencheur", "Lets through": "Laisse passer", "Alone": "Seul", "Aims with": "Vise avec", "Its settings": "Ses réglages", "After a target": "Après une cible",
           "After a zone": "Après une zone", "After a projectile": "Après un projectile", "After an effect": "Après un effet", "Releases": "Libère", "Does": "Effet"}
@@ -144,7 +99,7 @@ PULL|Attirées vers toi, plus fort de loin.|Déplacés d'un bloc vers toi.|Volen
 SLAM|Plaquées au sol : 3 dégâts, et jusqu'à 12 de plus selon la hauteur de chute.|Pierre, pierre taillée, gravier, sable : un cran plus fin. Fissure les briques de pierre.|Pressés en plaques.
 IMPLODE|Aspirées vers un point à 5 blocs à la ronde, 3 dégâts.|Creuse une petite boule. Avec Douceur, ne creuse rien.
 BREAK|2 dégâts, use l'armure de 20, fait tomber le bouclier.|Mine comme le fer. Une Force : comme le diamant. Deux : comme la netherite.|Moulus.
-REVERT|Retire tous les effets, bons ou mauvais. Guérit les zombies-villageois.|Un cran en arrière : pierre en pierre taillée, grès en sable, verre en sable, briques en pierre. Le cuivre perd un stade de rouille.
+REVERT|Retire tous les effets, bons ou mauvais. Guérit les zombies-villageois. Sur toi, remet les 32 derniers blocs que tu as cassés par magie, pris dans ton inventaire. Près de la plaie d'une Légende, la referme gratuitement.|Un cran en arrière : pierre en pierre taillée, grès en sable, verre en sable, briques en pierre. Le cuivre perd un stade de rouille.
 CONDENSE|Rétrécies pendant 10 secondes, attaque divisée par deux.|Compactés par 9 ou par 4, comme sur un établi.
 GATHER|Attirées doucement.|Objets et expérience volent vers toi.
 STRIP|Perdent leurs bons effets. Les moutons sont tondus.|Écorce les bûches, gratte le cuivre, retire la cire.
@@ -179,53 +134,9 @@ HOMING|Trait tourne vers un ennemi à 16 blocs.
 IMPACT|Le sort écrit après lui, là où celui-ci touche.|Le nouveau sort commence par sa propre cible. Soi est alors ce qui a été touché.
 TIMER|Le sort écrit après lui, une seconde plus tard, là où celui-ci se trouve alors.
 FADE|Le sort écrit après lui quand celui-ci finit : au bout d'un vol, ou quand une Aura ou un Dôme s'éteint.
-PAIR|Les deux sorts suivants partent ensemble. Chacun a sa propre cible.|Marche aussi juste après un déclencheur.
-TRIO|Les trois sorts suivants partent ensemble. Chacun a sa propre cible.
+PAIR|Écris-la avant une cible, puis deux effets : les deux arrivent, l'un après l'autre, à la même chose. Paire · Soi · Zone · Objets · Flamme · Récolte cuit ce qui traîne, puis le ramasse.|Une nouvelle cible donne au deuxième effet sa propre place. Marche aussi juste après un déclencheur.
+TRIO|Comme Paire, avec trois effets. Contact · Trait · Impact · Trio · Soi, puis trois effets : tous là où le trait se plante.
 """
-PAIRS_FR = """
-clean_mining|Mine, et chaque butin vole dans ton inventaire.
-motherlode|Mine, et compacte le butin en blocs sur place.
-quiet_blast|Creuse une boule de 5 blocs de large, plus avec Force, sans bruit et sans blesser personne.
-undo|Remet les 32 derniers blocs cassés par magie. Prend les blocs dans ton inventaire.
-hot_harvest|Cuit les objets au sol et te les apporte.
-doubled_alchemy|Polit les objets au sol et double le résultat.
-supply_drop|Remplit ta barre d'objets depuis le coffre le plus proche, et apporte à manger.
-living_rain|Arrose la terre et fait pousser quatre fois plus. Idéal en Pluie.
-rot_bloom|5 dégâts et Wither II. Les cultures autour de la victime poussent.
-second_wind|Rend 8 points de vie, puis Régénération II, Vitesse II et Célérité II.
-fortress|Des vitres magiques qui restent 7 minutes, et un bouclier plus fort.
-potion_mist|Change la potion de ton autre main en nuage pendant 15 secondes.
-grapple|Te tire vers le point touché.
-guided_flight|Te lance où tu regardes, avec un atterrissage doux.
-ice_bridge|Un pont de 3 sur 22 pousse devant toi, pendant 18 secondes.
-phase_step|Clignement de 10 blocs, et aucun dégât pendant 3 secondes.
-decoy|Laisse une copie de toi 7 secondes, te cache 6 secondes et te téléporte.
-hunters_sight|Vision nocturne, invisibilité, et chaque créature à 48 blocs brille.
-firewave|Une poussée bien plus forte, 6 dégâts et 7 secondes de feu.
-freezing_gale|4 dégâts, gel complet, presque immobile pendant 10 secondes.
-steam_burst|6 dégâts et une poussée, dans un nuage de vapeur.
-chain_shock|Trempe les ennemis à 7 blocs. 8 dégâts, et autant à 6 autres.
-singularity|Un point qui aspire tout à 9 blocs pendant 2 secondes, et l'électrise.
-meteor|Une explosion venue du ciel. Avec Soi, tu plonges, et elle éclate où tu atterris.
-sunlance|22 dégâts aux morts-vivants, 8 aux autres.
-lifesteal|7 dégâts, et tu en récupères 60 %.
-stasis|Fige les créatures 8 secondes, et les flèches en vol disparaissent.
-disarm|4 dégâts. La cible lâche son arme et perd la moitié de son armure.
-brittle|Plus d'armure du tout pendant 8 secondes, et 3 dégâts.
-fire_bolt|Met le feu 2 secondes à ce qu'il touche. Allume et fait fondre les blocs.
-ice_shard|Ralentit 3 secondes ce qu'il touche. Gèle l'eau.
-blink_bolt|Tu arrives là où le trait se plante.
-shooting_star|Le trait sème des lumières sur son chemin.
-fire_beam|Une seconde de feu, et il cuit les objets posés là où il finit.
-arc_beam|L'étincelle saute sur un ennemi de plus, pour 2 dégâts.
-portal|Deux ouvertures, devant toi et au bout du rayon, pendant 10 secondes. Tout peut les traverser, dans les deux sens.
-updraft|Un courant d'air le long du rayon pendant 10 secondes. Qui y entre est porté jusqu'au bout et se pose en douceur.
-ward_orbit|Les lumières arrêtent les flèches et absorbent des coups.
-magnet|Les objets et l'expérience alentour viennent à toi.
-fireflies|Les lumières t'accompagnent et éclairent ton chemin.
-guardians|Quand un ennemi approche, une lumière quitte le cercle et fonce sur lui.
-"""
-
 # The six currents: where they run, and what they give you, your spells and the land. Then the blends: made of, own gift.
 CURRENTS = {
  "wind": ("Over all dry land, close to the ground.", "Speed.", "Projectiles fly 1.5 times as fast and as far.", "Grass and flowers sprout. Items and boats are carried along.",
@@ -269,10 +180,6 @@ def rows(en, fr):
         k = f"glyph.gyromancy.{g.lower()}.more"
         en[k] = "\n".join(f"{a}::{b}" for a, b in more.items())
         fr[k] = "\n".join(f"{LABELS[a]}::{b}" for a, b in zip(more, french[g]))
-    pairs = dict(l.split("|") for l in PAIRS_FR.strip().splitlines())
-    assert set(pairs) == set(PAIRS)
-    for p in PAIRS:
-        en[f"reaction.gyromancy.{p}.more"], fr[f"reaction.gyromancy.{p}.more"] = PAIRS[p], pairs[p]
     for c, t in CURRENTS.items():
         for i, part in enumerate(("where", "you", "magic", "land")):
             en[f"current.gyromancy.{c}.{part}"], fr[f"current.gyromancy.{c}.{part}"] = t[i], t[i + 4]

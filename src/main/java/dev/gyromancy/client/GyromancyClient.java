@@ -4,10 +4,14 @@ import dev.gyromancy.Gyromancy;
 import dev.gyromancy.Stuff;
 import dev.gyromancy.client.entity.Creatures;
 import dev.gyromancy.client.fx.BoltRenderer;
+import dev.gyromancy.client.fx.DragonRenderer;
+import dev.gyromancy.client.fx.Drama;
 import dev.gyromancy.client.fx.Fx;
 import dev.gyromancy.client.fx.GlowParticle;
+import dev.gyromancy.client.fx.LegendRenderer;
 import dev.gyromancy.client.fx.ZoneRenderer;
 import dev.gyromancy.client.gui.GlyphToast;
+import dev.gyromancy.client.gui.PageToast;
 import dev.gyromancy.client.gui.GrimoireScreen;
 import dev.gyromancy.client.ponder.Ponders;
 import dev.gyromancy.item.CarouselItem;
@@ -43,6 +47,8 @@ public final class GyromancyClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(Gyromancy.SPELL_BOLT.get(), BoltRenderer::new);
             event.registerEntityRenderer(Gyromancy.SPELL_ZONE.get(), ZoneRenderer::new);
+            event.registerEntityRenderer(Gyromancy.LEGEND_ENTITY.get(), LegendRenderer::new);
+            event.registerEntityRenderer(Gyromancy.SPECTRAL_DRAGON.get(), DragonRenderer::new);
             event.registerBlockEntityRenderer(Gyromancy.SINGING_STAND_ENTITY.get(), SingingStandRenderer::new);
             event.registerBlockEntityRenderer(Gyromancy.SPELL_HUB_ENTITY.get(), WheelRenderer::new);
             event.registerBlockEntityRenderer(Gyromancy.READER_ENTITY.get(), ReaderRenderer::new);
@@ -72,6 +78,7 @@ public final class GyromancyClient {
         bus.addListener((RegisterGuiLayersEvent event) ->
                 event.registerAbove(VanillaGuiLayers.CROSSHAIR, Gyromancy.id("circle"), CastInput::drawHud));
         bus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CROSSHAIR, Gyromancy.id("lens"), LensView::drawHud));
+        bus.addListener((RegisterGuiLayersEvent event) -> event.registerBelowAll(Gyromancy.id("drama"), Drama::drawHud));
         bus.addListener(WandRenderer::registerModels);
         bus.addListener(WheelRenderer::registerModels);
         bus.addListener(BloomRenderer::registerModels);
@@ -108,6 +115,12 @@ public final class GyromancyClient {
         });
         NeoForge.EVENT_BUS.addListener(Fx::onTick);
         NeoForge.EVENT_BUS.addListener(Fx::onRender);
+        NeoForge.EVENT_BUS.addListener(Drama::onTick);
+        NeoForge.EVENT_BUS.addListener(Drama::onCamera);
+        NeoForge.EVENT_BUS.addListener(Drama::onFog);
+        NeoForge.EVENT_BUS.addListener(Drama::onDistance);
+        NeoForge.EVENT_BUS.addListener(Drama::onSound);
+        NeoForge.EVENT_BUS.addListener(Drama::onClick);
 
         GrimoireItem.open = () -> Minecraft.getInstance().setScreen(new GrimoireScreen());
         Gyromancy.client = new Gyromancy.ClientSide() {
@@ -130,6 +143,11 @@ public final class GyromancyClient {
             @Override
             public void lines(Payloads.Lines lines) {
                 LensView.receive(lines);
+            }
+
+            @Override
+            public void opened(Payloads.Opened opened) {
+                Minecraft.getInstance().getToasts().addToast(new PageToast(opened.names()));
             }
 
             @Override

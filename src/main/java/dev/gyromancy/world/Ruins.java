@@ -10,6 +10,8 @@ import dev.gyromancy.entity.Sentinel;
 import dev.gyromancy.glyph.Glyph;
 import dev.gyromancy.wand.RuneItem;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -166,7 +168,7 @@ public final class Ruins {
 
     /** Strong spells that lost one rune, with the place of the missing one. */
     private static final List<List<Glyph>> DESIGNS = List.of(
-            List.of(Glyph.SELF, Glyph.AREA, Glyph.GROW), List.of(Glyph.TOUCH, Glyph.FLAME, Glyph.PUSH), List.of(Glyph.TOUCH, Glyph.BREAK, Glyph.GATHER), List.of(Glyph.SELF, Glyph.AREA, Glyph.LIGHT));
+            List.of(Glyph.SELF, Glyph.AREA, Glyph.GROW), List.of(Glyph.TOUCH, Glyph.BOLT, Glyph.FLAME), List.of(Glyph.TOUCH, Glyph.BOLT, Glyph.BREAK), List.of(Glyph.SELF, Glyph.AREA, Glyph.LIGHT));
 
     private static void wheel(ServerLevel level, BlockPos o, RandomSource random) {
         List<Glyph> design = DESIGNS.get(random.nextInt(DESIGNS.size()));
@@ -261,14 +263,42 @@ public final class Ruins {
 
     // ------------------------------------------------------------------ the Confluence
 
-    /** The closest sky ruin. Its place only depends on the seed. */
+    private record Square(long seed, int x, int z) {}
+
+    private static final Map<Square, BlockPos> SITES = new ConcurrentHashMap<>();
+    /** Land may rise up to here below the ruin. */
+    private static final int CLEAR = 200;
+
+    /** Where the ruin of a square hangs: the first place without a mountain in it, or the lowest one. */
+    private static BlockPos site(ServerLevel level, Square square) {
+        RandomSource random = RandomSource.create(square.seed ^ square.x * 341873128712L ^ square.z * 132897987541L ^ 0x434F4E46L);
+        BlockPos best = null;
+        int lowest = Integer.MAX_VALUE;
+        for (int k = 0; k < 8 && lowest > CLEAR; k++) {
+            BlockPos p = new BlockPos(square.x * SKY_SQUARE + 200 + random.nextInt(SKY_SQUARE - 400), SKY_Y, square.z * SKY_SQUARE + 200 + random.nextInt(SKY_SQUARE - 400));
+            int top = land(level, p.getX(), p.getZ());
+            for (int i = 0; i < 6; i++)
+                top = Math.max(top, land(level, p.getX() + (int) (Math.cos(i * Math.PI / 3) * SKY_RADIUS), p.getZ() + (int) (Math.sin(i * Math.PI / 3) * SKY_RADIUS)));
+            if (top < lowest) {
+                lowest = top;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    /** How high the land will be there, whether it was generated or not. */
+    private static int land(ServerLevel level, int x, int z) {
+        return level.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+    }
+
+    /** The closest sky ruin. Its place only depends on the world. */
     public static BlockPos confluence(ServerLevel level, BlockPos from) {
         BlockPos best = null;
         int sx = Math.floorDiv(from.getX(), SKY_SQUARE), sz = Math.floorDiv(from.getZ(), SKY_SQUARE);
         for (int i = sx - 1; i <= sx + 1; i++)
             for (int j = sz - 1; j <= sz + 1; j++) {
-                RandomSource random = RandomSource.create(level.getSeed() ^ i * 341873128712L ^ j * 132897987541L ^ 0x434F4E46L);
-                BlockPos p = new BlockPos(i * SKY_SQUARE + 200 + random.nextInt(SKY_SQUARE - 400), SKY_Y, j * SKY_SQUARE + 200 + random.nextInt(SKY_SQUARE - 400));
+                BlockPos p = SITES.computeIfAbsent(new Square(level.getSeed(), i, j), k -> site(level, k));
                 if (best == null || p.distSqr(from) < best.distSqr(from))
                     best = p;
             }

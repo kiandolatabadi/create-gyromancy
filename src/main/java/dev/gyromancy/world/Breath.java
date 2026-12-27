@@ -2,6 +2,7 @@ package dev.gyromancy.world;
 
 import dev.gyromancy.Stuff;
 import dev.gyromancy.block.NexusBlock;
+import dev.gyromancy.glyph.Unlocks;
 import dev.gyromancy.item.HaloItem;
 import dev.gyromancy.net.GlowOptions;
 import dev.gyromancy.net.Payloads.Felt;
@@ -98,6 +99,8 @@ public final class Breath {
         ItemStack wand = CastHandler.heldWand(player);
         if (wand.has(Stuff.TINT.get()))
             g = g.with(wand.get(Stuff.TINT.get()), 0.5F);
+        if (player.hasEffect(dev.gyromancy.Gyromancy.APOTHEOSIS))
+            g = new Gifts(g.swift(), g.care(), g.lasting(), g.harm(), g.price(), g.power() * 3);
         return HaloItem.isWorn(player) ? new Gifts(g.swift(), g.care(), g.lasting(), g.harm(), g.price() * 0.75F, g.power() * 1.2F) : g;
     }
 
@@ -107,8 +110,15 @@ public final class Breath {
         if (player.tickCount % EVERY == 0) {
             State before = STATES.get(player.getUUID()), now = new State(at(player.serverLevel(), player.blockPosition()), !NexusBlock.felt(player.serverLevel(), player.blockPosition()).isEmpty());
             STATES.put(player.getUUID(), now);
-            if (!now.equals(before))
+            if (!now.equals(before)) {
                 PacketDistributor.sendToPlayer(player, new Felt(now.felt.stream().mapToInt(c -> 1 << c.ordinal()).sum()));
+                dev.gyromancy.glyph.Journal.learn(player, now.felt.stream().map(c -> "current." + c.getSerializedName()).toList());
+                for (Current c : now.felt)
+                    if (c.isPure())
+                        Unlocks.award(player, "feel_" + c.getSerializedName());
+                if (NexusBlock.felt(player.serverLevel(), player.blockPosition()).has(Current.UNISON))
+                    Unlocks.award(player, "unison");
+            }
             for (Current c : now.felt)
                 give(player, c, now.home ? 1 : 0);
         }

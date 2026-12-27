@@ -148,7 +148,8 @@ final class MapLines {
         for (int s = 0; s < raw.length; s++) {
             Vec3 p = line.points[Mth.clamp((from + s - edge) * STEP, 0, line.points.length - 1)];
             int x = Mth.floor(p.x), z = Mth.floor(p.z);
-            raw[s] = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : Double.NaN;
+            LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4); // never waits for land that is still being made
+            raw[s] = chunk == null ? Double.NaN : chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
         }
         double[] bare = widest(narrowest(raw, 1), 1), over = widest(bare, 2), out = new double[n];
         for (int s = 0; s < n; s++) {

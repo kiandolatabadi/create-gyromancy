@@ -3,6 +3,7 @@ package dev.gyromancy.glyph;
 import dev.gyromancy.glyph.Glyph.Kind;
 import dev.gyromancy.glyph.Spell.Shot;
 import dev.gyromancy.glyph.Spell.Together;
+import dev.gyromancy.spell.Legend;
 import dev.gyromancy.spell.Reaction;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,7 +13,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Reads a ring, like a sentence: where, then what.
- * <pre>Target · settings · filter · [projectile · settings] · [effect or combination · settings] · [trigger, and the next spell]</pre>
+ * <pre>Target · settings · filter · [projectile · settings] · [effect · settings] · [trigger, and the next spell]</pre>
+ * One effect per spell. Pair and Trio fire several, and an effect that comes without a target takes the one before it. Three effects in a row are the words of a Legend.
  * A setting changes the glyph before it. Every glyph has to mean something: a ring with a mistake casts nothing, and the mistake says why.
  */
 public final class Ring {
@@ -21,7 +23,7 @@ public final class Ring {
     /** What can be wrong. Each one has a sentence, "gyromancy.clue." and its name, that may use up to two glyphs. */
     public enum Problem {
         NONE, EMPTY, ASLEEP, NO_TARGET, NOTHING, AREA_FIRST, NO_FORM, AFTER_SHOT, AFTER_EFFECT, NOT_ON_SHOT, SHOT_TARGET, SETTLE_SHOT, WIDEN_TARGET, USELESS,
-        TOO_MANY, TWO_FILTERS, FILTER_LATE, FILTER_EFFECT, NOT_IN_YOU, NO_SELF, NO_PAIR, NO_CHARM, THREE_EFFECTS, TWO_SHOTS, SHOT_LATE,
+        TOO_MANY, TWO_FILTERS, FILTER_LATE, FILTER_EFFECT, NOT_IN_YOU, NO_SELF, NO_PAIR, NO_CHARM, NO_LEGEND, LEGEND_ALONE, LEGEND_PLAIN, THREE_EFFECTS, TWO_SHOTS, SHOT_LATE,
         LOOSE_TRIGGER, TWO_TRIGGERS, CHAIN_TOO_LONG, LOOSE_GROUP, NESTED_GROUP, STRAIN
     }
 
@@ -92,7 +94,7 @@ public final class Ring {
     private Spell spell(int depth, boolean carried) {
         Glyph g = peek();
         if (g.kind != Kind.GROUP)
-            return shot(depth, carried);
+            return shot(depth, carried, null, false);
         int from = next++, count = g == Glyph.PAIR ? 2 : 3;
         List<Spell> spells = new ArrayList<>();
         for (int i = 0; i < count; i++) {
@@ -100,13 +102,16 @@ public final class Ring {
                 throw new Mistake(Problem.LOOSE_GROUP, from, g);
             if (ahead(Kind.GROUP))
                 throw new Mistake(Problem.NESTED_GROUP, next, peek(), g);
-            spells.add(shot(depth, carried));
+            spells.add(shot(depth, carried, i == 0 ? null : (Shot) spells.getLast(), true));
         }
         return new Together(List.copyOf(spells), from, next, g.price());
     }
 
-    private Shot shot(int depth, boolean carried) {
+    /** @param before the spell just before this one in a group. An effect without a target uses its place. */
+    private Shot shot(int depth, boolean carried, Shot before, boolean grouped) {
         int from = next;
+        if (before != null && before.payload() == null && ahead(Kind.EFFECT))
+            return what(depth, carried, true, from, before.target(), before.filter(), -1, before.shape(), before.shaping());
         Glyph target = ring.get(next++);
         if (target.sleeps())
             throw new Mistake(Problem.ASLEEP, from, target);
@@ -157,39 +162,48 @@ public final class Ring {
             shaping = settings;
         }
 
-        // What: one effect, or two that know each other.
+        return what(depth, carried, grouped, from, target, filter, filterAt, shape, shaping);
+    }
+
+    /** What happens there: one effect, or the three words of a Legend. */
+    private Shot what(int depth, boolean carried, boolean grouped, int from, Glyph target, Glyph filter, int filterAt, Glyph shape, List<Glyph> shaping) {
         List<Glyph> effects = new ArrayList<>(), modifiers = List.of();
         int effectAt = next;
-        while (ahead(Kind.EFFECT)) {
-            if (effects.size() == 2)
+        while (ahead(Kind.EFFECT) && !(grouped && effects.size() == 1)) {
+            if (effects.size() == 3)
                 throw new Mistake(Problem.THREE_EFFECTS, next, peek());
             effects.add(ring.get(next++));
         }
         Reaction fused = null;
-        if (effects.size() == 2) {
-            fused = Reaction.of(effects.get(0), effects.get(1));
-            if (fused == null)
-                throw new Mistake(Problem.NO_PAIR, effectAt + 1, effects.get(0), effects.get(1));
-            if (shape.kind == Kind.PROJECTILE)
-                throw new Mistake(Problem.NO_CHARM, effectAt, shape, effects.get(0));
+        Legend legend = null;
+        if (effects.size() == 2)
+            throw new Mistake(Problem.NO_PAIR, effectAt + 1, effects.get(0), effects.get(1));
+        if (effects.size() == 3) {
+            legend = Legend.of(effects);
+            if (legend == null)
+                throw new Mistake(Problem.NO_LEGEND, effectAt, effects.get(0), effects.get(1), effects.get(2));
+            if (shape != Glyph.TOUCH || filter != null)
+                throw new Mistake(Problem.LEGEND_ALONE, effectAt, target);
+            if (ahead(Kind.MODIFIER) || ahead(Kind.FILTER) || ahead(Kind.TRIGGER))
+                throw new Mistake(Problem.LEGEND_PLAIN, next, peek());
         } else if (effects.size() == 1 && shape.kind == Kind.PROJECTILE) {
             fused = Reaction.of(shape, effects.getFirst());
             if (fused == null)
                 throw new Mistake(Problem.NO_CHARM, effectAt, shape, effects.getFirst());
         }
-        if (!effects.isEmpty())
+        if (effects.size() == 1)
             modifiers = modifiers(effects, fused, target);
-        else if (shape.kind != Kind.PROJECTILE) {
+        else if (effects.isEmpty() && shape.kind != Kind.PROJECTILE) {
             stray(target);
             throw new Mistake(Problem.NOTHING, next - 1, target);
         }
         if (filter != null) {
             if (!carried && target == Glyph.SELF && shape == Glyph.TOUCH && filter != Glyph.ALLIES)
-                throw new Mistake(Problem.NOT_IN_YOU, filterAt, filter);
-            if (!Nature.works(filter, effects, fused))
-                throw new Mistake(Problem.FILTER_EFFECT, filterAt, effects.getFirst(), filter);
+                throw new Mistake(Problem.NOT_IN_YOU, Math.max(filterAt, from), filter);
+            if (!Nature.works(filter, effects))
+                throw new Mistake(Problem.FILTER_EFFECT, filterAt < 0 ? effectAt : filterAt, effects.getFirst(), filter);
         }
-        if (!carried && target == Glyph.SELF && shape == Glyph.TOUCH && !Nature.touchesCreatures(effects, fused))
+        if (!carried && legend == null && target == Glyph.SELF && shape == Glyph.TOUCH && !Nature.touchesCreatures(effects))
             throw new Mistake(Problem.NO_SELF, effectAt, effects.getFirst());
 
         // And then: a trigger hands over to the next spell.
@@ -205,11 +219,13 @@ public final class Ring {
             if (depth >= MAX_CHAIN)
                 throw new Mistake(Problem.CHAIN_TOO_LONG, at, trigger);
             payload = spell(depth + 1, true);
-        } else
+        } else if (!grouped || !ahead(Kind.EFFECT))
             stray(target);
         float price = 1;
         for (int i = from; i < (payload == null ? next : payload.from()); i++)
             price *= ring.get(i).price();
+        if (legend != null)
+            price = legend.cost / Glyph.BASE_PRICE;
         return new Shot(shape, target, filter, List.copyOf(shaping), List.copyOf(effects), List.copyOf(modifiers), trigger, payload, from, next, price);
     }
 

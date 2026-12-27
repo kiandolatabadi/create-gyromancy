@@ -27,7 +27,7 @@ pull|Pull|Traction|Draws creatures, items and blocks to you.|Attire créatures, 
 slam|Slam|Écrasement|Smashes to the ground, crushes stone and presses items.|Plaque au sol, broie la pierre et presse les objets.|A heavy hand falls on metal.|Une main lourde tombe sur le métal.
 implode|Implode|Implosion|Drags everything to one point and digs it out.|Aspire tout en un point et le creuse.|Drink a lake through a rope.|Bois un lac par une corde.
 break|Break|Brisure|Digs like an iron pickaxe. Stronger digs deeper. Mills items.|Creuse comme une pioche en fer, mieux avec Force. Moud les objets.|Open the grey skin of the world.|Ouvre la peau grise du monde.
-revert|Revert|Retour en arrière|Undoes: effects, rust, grass, bricks. Cures zombie villagers.|Défait effets, rouille, herbe et briques. Guérit les zombies-villageois.|Give someone back their life.|Rends sa vie à quelqu'un.
+revert|Revert|Retour en arrière|Undoes: effects, rust, bricks, your digging, and the wounds of Legends.|Défait effets, rouille, briques, ce que tu as creusé, et les plaies des Légendes.|Give someone back their life.|Rends sa vie à quelqu'un.
 condense|Condense|Condensation|Packs items into blocks and shrinks creatures.|Compacte les objets en blocs et rétrécit les créatures.|Make nine into one with force.|Fais de neuf un seul, par la force.
 gather|Gather|Récolte|Items and experience fly to you.|Objets et expérience volent vers toi.|Open a small mouth on a machine.|Ouvre une petite bouche sur une machine.
 strip|Strip|Dépouillement|Strips bark, rust and wax, shears, and removes good effects.|Retire écorce, rouille et cire, tond et ôte les bons effets.|Feed a tree to a turning tooth.|Donne un arbre à une dent qui tourne.
@@ -84,8 +84,8 @@ echo|Echo|Écho|Fires again a second later, at half strength.|Se relance une sec
 impact|Impact|Impact|Where the spell hits, the next one begins.|Là où le sort touche, le suivant commence.|A bow that waits for you.|Un arc qui t'attend.
 timer|Timer|Minuterie|After one second, the next spell begins.|Après une seconde, le sort suivant commence.|Command from a distance.|Commande à distance.
 fade|Fade|Extinction|When the spell ends, the next one begins.|Quand le sort s'éteint, le suivant commence.|Take the darkest head.|Prends la tête la plus noire.
-pair|Pair|Paire|Fires the next two spells together.|Lance les deux sorts suivants ensemble.|Greet a brass hand.|Salue une main de laiton.
-trio|Trio|Trio|Fires the next three spells together.|Lance les trois sorts suivants ensemble.|Make dinner collide.|Fais entrer ton dîner en collision.
+pair|Pair|Paire|Two effects on the same target.|Deux effets sur la même cible.|Greet a brass hand.|Salue une main de laiton.
+trio|Trio|Trio|Three effects on the same target.|Trois effets sur la même cible.|Make dinner collide.|Fais entrer ton dîner en collision.
 turn|Turn|Retournement|Effects after it are read the other way, until the next Turn or the shape.|Les effets suivants se lisent dans l'autre sens, jusqu'au prochain Retournement ou à la forme.|Dress wood in copper.|Habille le bois de cuivre.
 if|If|Si|Fires only when its target is there. Without a target: when you are badly hurt.|Ne part que si sa cible est là. Sans cible : si tu es gravement blessé.|Dress wood in brass.|Habille le bois de laiton.
 else|Else|Sinon|Fires instead of the If spell just before it.|Part à la place du sort Si juste avant lui.|Dress wood in brass.|Habille le bois de laiton.
@@ -96,24 +96,11 @@ count|Count|Décompte|Every third cast is three times stronger.|Un lancer sur tr
 remember|Remember|Mémoire|Strikes where your last spell landed.|Frappe là où ton dernier sort a touché.|Assemble what takes patience.|Assemble ce qui demande de la patience.
 """
 
-REACTIONS = """
-firewave|Firewave|Vague de feu|freezing_gale|Freezing Gale|Bise glaciale|ice_bridge|Ice Bridge|Pont de glace|hot_harvest|Hot Harvest|Récolte brûlante
-motherlode|Motherlode|Filon-mère|clean_mining|Clean Mining|Minage propre|chain_shock|Chain Shock|Choc en chaîne|singularity|Singularity|Singularité
-meteor|Meteor|Météore|quiet_blast|Quiet Blast|Souffle muet|sunlance|Sunlance|Lance solaire|lifesteal|Lifesteal|Vol de vie
-second_wind|Second Wind|Second souffle|phase_step|Phase Step|Pas de phase|decoy|Decoy|Leurre|guided_flight|Guided Flight|Vol guidé
-fortress|Fortress|Forteresse|rot_bloom|Rot Bloom|Floraison noire|steam_burst|Steam Burst|Jet de vapeur|stasis|Stasis|Stase
-disarm|Disarm|Désarmement|hunters_sight|Hunter's Sight|Œil du chasseur|doubled_alchemy|Doubled Alchemy|Alchimie double|living_rain|Living Rain|Pluie vivante
-grapple|Grapple|Grappin|supply_drop|Supply Drop|Ravitaillement|potion_mist|Potion Mist|Brume de potion|brittle|Brittle|Fragilité|undo|Undo|Annulation
-fire_bolt|Fire Bolt|Trait de feu|ice_shard|Ice Shard|Éclat de glace|blink_bolt|Blink Bolt|Trait passeur|shooting_star|Shooting Star|Étoile filante
-fire_beam|Fire Beam|Rayon ardent|arc_beam|Arc Beam|Arc électrique|portal|Portal|Portail|updraft|Updraft|Courant d'air
-ward_orbit|Guarding Lights|Lumières gardiennes|magnet|Magnet|Aimant|fireflies|Fireflies|Lucioles|guardians|Guardian Lights|Lumières chasseuses
-"""
-
 OTHER = """
 itemGroup.gyromancy|Create: Gyromancy|Create: Gyromancy
 item.gyromancy.wand|Wand|Baguette
 item.gyromancy.grimoire|Grimoire|Grimoire
-item.gyromancy.grimoire.how|Every glyph, combination and current, explained|Chaque glyphe, combinaison et courant, expliqués
+item.gyromancy.grimoire.how|It writes itself as you discover|Il s'écrit à mesure que tu découvres
 item.gyromancy.wand.charge|Charge: %s / %s|Charge : %s / %s
 item.gyromancy.wand.slots|%s glyphs per ring|%s glyphes par anneau
 item.gyromancy.wand.empty|No spell yet: put it on a singing stand|Pas encore de sort : pose-la sur un socle chantant
@@ -162,7 +149,6 @@ effect.gyromancy.exposed|Exposed|À nu
 effect.gyromancy.shrunk|Shrunk|Rétréci
 item.gyromancy.turning_gear|Balance Wand Gear|Engrenage balancier de baguette
 gear.gyromancy.turning|Spells cost 15%% less|Les sorts coûtent 15 %% de moins
-gyromancy.no_chest|No chest nearby|Aucun coffre à proximité
 gyromancy.clue.empty|This ring is empty|Cet anneau est vide
 gyromancy.clue.asleep|%s sleeps for now: nobody can wake it|%s dort pour l'instant : personne ne peut l'éveiller
 gyromancy.clue.no_target|A spell starts with a target, not with %s: Touch, Self or Closest|Un sort commence par une cible, pas par %s : Contact, Soi ou Plus proche
@@ -182,7 +168,7 @@ gyromancy.clue.filter_late|%s stands too late: write it right after %s|%s arrive
 gyromancy.clue.filter_effect|%s has nothing to do on %s|%s n'a rien à faire sur %s
 gyromancy.clue.not_in_you|There is nothing for %s in you|Il n'y a rien pour %s en toi
 gyromancy.clue.no_self|%s does nothing to you: aim it with Touch|%s ne te fait rien : vise avec Contact
-gyromancy.clue.no_pair|%s and %s don't know each other: one effect per spell|%s et %s ne se connaissent pas : un seul effet par sort
+gyromancy.clue.no_pair|%s and %s can't share one spell: write Pair before the target, and both happen|%s et %s ne tiennent pas dans un seul sort : écris Paire avant la cible, et les deux arrivent
 gyromancy.clue.no_charm|%s can't carry %s inside: write Impact, a target, then the effect|%s ne peut pas porter %s en lui : écris Impact, une cible, puis l'effet
 gyromancy.clue.three_effects|%s is one effect too many|%s est un effet de trop
 gyromancy.clue.two_shots|%s is one projectile too many|%s est un projectile de trop
@@ -199,7 +185,7 @@ gyromancy.book.kind.1|Projectiles and settings|Projectiles et réglages
 gyromancy.book.kind.2|Effects that hurt|Effets qui blessent
 gyromancy.book.kind.3|Other effects|Autres effets
 gyromancy.book.kind.4|Triggers and groups|Déclencheurs et groupes
-gyromancy.book.tab.charms|Enchanted projectiles|Projectiles enchantés
+gyromancy.book.tab.charms|Infused spells|Sorts infusés
 gyromancy.book.you|For you|Pour toi
 gyromancy.book.magic|For your spells|Pour tes sorts
 gyromancy.book.land|For the land|Pour la terre
@@ -208,8 +194,7 @@ gyromancy.book.gift|Its own gift|Son don à lui
 gyromancy.book.both|You also keep everything its two currents do.|Tu gardes aussi tout ce que font ses deux courants.
 gyromancy.book.unison|You also keep everything the six currents do.|Tu gardes aussi tout ce que font les six courants.
 gyromancy.book.price|Price: %s|Prix : %s
-gyromancy.book.combines|Combines with|Se combine avec
-gyromancy.book.pairs.how|Write these two side by side, in any order.|Écris ces deux-là côte à côte, dans l'ordre que tu veux.
+gyromancy.book.combines|Can be infused with|Peut s'infuser avec
 gyromancy.book.charms.how|Write the effect right after the projectile or its settings.|Écris l'effet juste après le projectile ou ses réglages.
 gyromancy.book.sunwise|Right circle|Cercle droit
 gyromancy.book.widdershins|Left circle|Cercle gauche
@@ -227,7 +212,6 @@ gyromancy.configuration.section.gyromancy.client.toml.title|Your settings|Tes r�
 gyromancy.configuration.melody|Volume of spell melodies (%%)|Volume des mélodies de sorts (%%)
 gyromancy.configuration.melody.tooltip|Every glyph has a note, so every spell has a tune. 0 turns it off.|Chaque glyphe a sa note, donc chaque sort a son air. 0 l'éteint.
 gyromancy.clue.charge|Not enough charge: %s needed|Pas assez de charge : il en faut %s
-gyromancy.book.tab.pairs|Combinations|Combinaisons
 gyromancy.book.tab.currents|Currents|Courants
 gyromancy.book.page.explain|Explain|Lire
 gyromancy.book.page.ring|Try a ring|Essayer
@@ -276,10 +260,6 @@ def main():
         k = "glyph.gyromancy." + g
         en.update({k: ne, k + ".desc": de, k + ".riddle": re})
         fr.update({k: nf, k + ".desc": df, k + ".riddle": rf})
-    names = [w for row in REACTIONS.strip().splitlines() for w in row.split("|")]
-    assert len(names) == 41 * 3, len(names)
-    for i in range(0, len(names), 3):
-        en["reaction.gyromancy." + names[i]], fr["reaction.gyromancy." + names[i]] = names[i + 1:i + 3]
     for row in OTHER.strip().splitlines():
         k, a, b = row.split("|")
         en[k], fr[k] = a, b
@@ -287,6 +267,13 @@ def main():
     stuff_text.rows(en, fr)
     import make_ponder
     make_ponder.words(en, fr)
+    import legend_text
+    legend_text.rows(en, fr)
+    import journal_text
+    for row in journal_text.lines():
+        k, a, b = row.split("|")
+        en[k], fr[k] = a.replace("\\n", "\n"), b.replace("\\n", "\n")
+    journal_text.table()
     import codex
     codex.rows(en, fr)
     save_json(ASSETS + "/lang/en_us.json", en)

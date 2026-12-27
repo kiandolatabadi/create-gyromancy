@@ -49,6 +49,8 @@ public final class Currents extends SavedData {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final Factory<Currents> FACTORY = new Factory<>(Currents::new, Currents::load);
     private static final Map<ResourceKey<Level>, LongArrayFIFOQueue> LOADED = new HashMap<>();
+    /** Chunks that nobody looked at since they were loaded. */
+    private static final Map<ResourceKey<Level>, LongSet> WAITING = new HashMap<>();
     /** Chunks that were generated a moment ago, where ruins may still appear. */
     private static final Map<ResourceKey<Level>, LongSet> FRESH = new HashMap<>();
 
@@ -117,7 +119,10 @@ public final class Currents extends SavedData {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk)
             level.getServer().execute(() -> {
-                LOADED.computeIfAbsent(level.dimension(), k -> new LongArrayFIFOQueue()).enqueue(event.getChunk().getPos().toLong());
+                ChunkPos at = event.getChunk().getPos();
+                WAITING.computeIfAbsent(level.dimension(), k -> new LongOpenHashSet()).add(at.toLong());
+                LongArrayFIFOQueue queue = LOADED.computeIfAbsent(level.dimension(), k -> new LongArrayFIFOQueue());
+                ChunkPos.rangeClosed(at, 1).forEach(p -> queue.enqueue(p.toLong()));
                 if (event.isNewChunk())
                     FRESH.computeIfAbsent(level.dimension(), k -> new LongOpenHashSet()).add(event.getChunk().getPos().toLong());
             });
@@ -126,6 +131,7 @@ public final class Currents extends SavedData {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {
             LOADED.remove(level.dimension());
+            WAITING.remove(level.dimension());
             FRESH.remove(level.dimension());
             Flows.forget();
         }
@@ -135,11 +141,20 @@ public final class Currents extends SavedData {
         if (!(event.getLevel() instanceof ServerLevel level))
             return;
         LongArrayFIFOQueue queue = LOADED.get(level.dimension());
-        for (int i = 0; i < CHUNKS_PER_TICK && queue != null && !queue.isEmpty(); i++) {
-            ChunkPos pos = new ChunkPos(queue.dequeueLong());
+        LongSet waiting = WAITING.get(level.dimension());
+        for (int i = 0, seen = 0; i < CHUNKS_PER_TICK && seen < 200 && queue != null && !queue.isEmpty(); seen++) {
+            long at = queue.dequeueLong();
+            if (!waiting.contains(at))
+                continue;
+            ChunkPos pos = new ChunkPos(at);
             LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-            if (chunk != null)
+            if (chunk != null && !isInside(level, pos))
+                continue; // the last neighbour to load will bring it back
+            waiting.remove(at);
+            if (chunk != null) {
                 get(level).visit(level, chunk);
+                i++;
+            }
         }
         for (ServerPlayer player : level.players()) {
             if (level.getGameTime() % 400 == 0)
@@ -149,6 +164,15 @@ public final class Currents extends SavedData {
             if ((level.getGameTime() + player.getId()) % 5 == 0)
                 Land.drift(level, player);
         }
+    }
+
+    /** Whether all the land around a chunk is there. A block placed at the edge of the world makes the server wait for more land. */
+    private static boolean isInside(ServerLevel level, ChunkPos pos) {
+        for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z++)
+                if (level.getChunkSource().getChunkNow(pos.x + x, pos.z + z) == null)
+                    return false;
+        return true;
     }
 
     private static Currents get(ServerLevel level) {
@@ -177,7 +201,7 @@ public final class Currents extends SavedData {
             for (Vec3[] line : geode.lines())
                 for (Vec3 p : line) {
                     LevelChunk other = level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(p.x), SectionPos.blockToSectionCoord(p.z));
-                    if (other != null)
+                    if (other != null && isInside(level, other.getPos()))
                         grow(level, geode, other);
                 }
         }

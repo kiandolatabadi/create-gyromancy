@@ -22,6 +22,7 @@ import dev.gyromancy.entity.Hollow;
 import dev.gyromancy.entity.Keeper;
 import dev.gyromancy.entity.Sentinel;
 import dev.gyromancy.glyph.Glyph;
+import dev.gyromancy.glyph.Journal;
 import dev.gyromancy.glyph.Knowledge;
 import dev.gyromancy.glyph.Unlocks;
 import dev.gyromancy.item.ChargePackItem;
@@ -30,10 +31,17 @@ import dev.gyromancy.item.Plates;
 import dev.gyromancy.net.GlowOptions;
 import dev.gyromancy.net.Payloads;
 import dev.gyromancy.spell.CastHandler;
+import dev.gyromancy.spell.Feats;
+import dev.gyromancy.spell.HeldBreath;
 import dev.gyromancy.spell.Later;
+import dev.gyromancy.spell.LegendEntity;
+import dev.gyromancy.spell.Rulebook;
 import dev.gyromancy.spell.Rules;
+import dev.gyromancy.spell.Sharing;
+import dev.gyromancy.spell.SpectralDragon;
 import dev.gyromancy.spell.SpellBolt;
 import dev.gyromancy.spell.SpellZone;
+import dev.gyromancy.spell.Timeline;
 import dev.gyromancy.wand.GrimoireItem;
 import dev.gyromancy.wand.PartItem;
 import dev.gyromancy.wand.Rings;
@@ -193,6 +201,31 @@ public final class Gyromancy {
             () -> EntityType.Builder.<SpellZone>of(SpellZone::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(4).noSummon().fireImmune().build("spell_zone"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<LegendEntity>> LEGEND_ENTITY = ENTITIES.register("legend",
+            () -> EntityType.Builder.<LegendEntity>of(LegendEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(24).updateInterval(1).noSummon().fireImmune().build("legend"));
+    public static final DeferredHolder<EntityType<?>, EntityType<SpectralDragon>> SPECTRAL_DRAGON = ENTITIES.register("spectral_dragon",
+            () -> EntityType.Builder.<SpectralDragon>of(SpectralDragon::new, MobCategory.MISC)
+                    .sized(4, 2.3F).clientTrackingRange(16).updateInterval(1).noSummon().fireImmune().build("spectral_dragon"));
+
+    public static final DeferredHolder<MobEffect, MobEffect> APOTHEOSIS = effect("apotheosis", MobEffectCategory.BENEFICIAL, 0xFFE28A,
+            e -> e.addAttributeModifier(Attributes.ATTACK_DAMAGE, id("apotheosis"), 30, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ATTACK_SPEED, id("apotheosis"), 1, Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, id("apotheosis"), 0.8, Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.STEP_HEIGHT, id("apotheosis"), 1, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ENTITY_INTERACTION_RANGE, id("apotheosis"), 3, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, id("apotheosis"), 1, Operation.ADD_VALUE));
+    public static final DeferredHolder<MobEffect, MobEffect> COLOSSUS = effect("colossus", MobEffectCategory.BENEFICIAL, 0xC09468,
+            e -> e.addAttributeModifier(Attributes.SCALE, id("colossus"), 4.6, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.MAX_HEALTH, id("colossus"), 80, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, id("colossus"), 25, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ATTACK_KNOCKBACK, id("colossus"), 3, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, id("colossus"), 1.2, Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.STEP_HEIGHT, id("colossus"), 4, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.JUMP_STRENGTH, id("colossus"), 0.7, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ENTITY_INTERACTION_RANGE, id("colossus"), 12, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.BLOCK_INTERACTION_RANGE, id("colossus"), 12, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, id("colossus"), 1, Operation.ADD_VALUE));
     public static final DeferredHolder<MobEffect, MobEffect> SOAKED = effect("soaked", MobEffectCategory.HARMFUL, 0x3F8CFF, e -> e);
     public static final DeferredHolder<MobEffect, MobEffect> SILENCED = effect("silenced", MobEffectCategory.HARMFUL, 0x7F8BC8, e -> e);
     public static final DeferredHolder<MobEffect, MobEffect> EXPOSED = effect("exposed", MobEffectCategory.HARMFUL, 0xFF9A6B,
@@ -224,6 +257,11 @@ public final class Gyromancy {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Knowledge>> KNOWLEDGE = ATTACHMENTS.register("knowledge",
             () -> AttachmentType.builder(() -> Knowledge.NONE).serialize(Knowledge.CODEC).copyOnDeath()
                     .sync((holder, to) -> holder == to, Knowledge.STREAM_CODEC).build());
+
+    /** The pages of Odile's journal that a player has opened. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Journal>> JOURNAL = ATTACHMENTS.register("journal",
+            () -> AttachmentType.builder(() -> Journal.NONE).serialize(Journal.CODEC).copyOnDeath()
+                    .sync((holder, to) -> holder == to, Journal.STREAM_CODEC).build());
 
     // ------------------------------------------------------------------ sounds
 
@@ -265,7 +303,8 @@ public final class Gyromancy {
                 }).build());
     }
 
-    public Gyromancy(IEventBus bus) {
+    public Gyromancy(IEventBus bus, net.neoforged.fml.ModContainer mod) {
+        mod.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Rulebook.SPEC);
         for (DeferredRegister<?> register : new DeferredRegister<?>[] {ITEMS, BLOCKS, COMPONENTS, ENTITIES, BLOCK_ENTITIES, SOUNDS, EFFECTS,
                 PARTICLES, ATTACHMENTS, TABS})
             register.register(bus);
@@ -297,6 +336,7 @@ public final class Gyromancy {
         });
         bus.addListener((EntityAttributeCreationEvent event) -> {
             event.put(Stuff.GRAZER.get(), Grazer.attributes().build());
+            event.put(SPECTRAL_DRAGON.get(), SpectralDragon.attributes().build());
             event.put(Stuff.HOLLOW.get(), Hollow.attributes().build());
             event.put(Stuff.SENTINEL.get(), Sentinel.attributes().build());
             event.put(Stuff.KEEPER.get(), Keeper.attributes().build());
@@ -310,6 +350,7 @@ public final class Gyromancy {
         game.addListener(Currents::onLevelUnload);
         game.addListener(Unlocks::onAdvancement);
         game.addListener(Unlocks::onLogin);
+        game.addListener(Journal::onTick);
         game.addListener(Unlocks::onEffectEnd);
         game.addListener(Unlocks::onDeath);
         game.addListener(Unlocks::onTame);
@@ -318,6 +359,22 @@ public final class Gyromancy {
         game.addListener(Rules::onTeleport);
         game.addListener(Rules::onEntityTick);
         game.addListener(Rules::onDrops);
+        game.addListener(Rules::onExperience);
+        game.addListener(Feats::onDeath);
+        game.addListener(Feats::onLogin);
+        game.addListener(Feats::onTick);
+        game.addListener(Feats::onHurt);
+        game.addListener(Feats::onAttack);
+        game.addListener(HeldBreath::onTick);
+        game.addListener(net.neoforged.bus.api.EventPriority.HIGH, HeldBreath::onHurt);
+        game.addListener(Timeline::onTick);
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Timeline::onBreak);
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Timeline::onPlace);
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Timeline::onExplosion);
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Timeline::onDeath);
+        game.addListener(Sharing::onAdvancement);
+        game.addListener(Sharing::onTick);
+        game.addListener(Sharing::onLeave);
         game.addListener(Plates::onDamage);
         game.addListener(Plates::onDeath);
         game.addListener(Plates::onBreak);
@@ -346,6 +403,8 @@ public final class Gyromancy {
 
         void learned(Payloads.Learned learned);
 
+        void opened(Payloads.Opened opened);
+
         void lines(Payloads.Lines lines);
 
         void felt(Payloads.Felt felt);
@@ -354,16 +413,18 @@ public final class Gyromancy {
     public static ClientSide client;
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("6")
+        event.registrar("8")
                 .playToServer(Payloads.Write.TYPE, Payloads.Write.CODEC, SingingStandBlockEntity::onWrite)
                 .playToServer(Payloads.Circle.TYPE, Payloads.Circle.CODEC, CastHandler::onCircle)
                 .playToServer(Payloads.Ink.TYPE, Payloads.Ink.CODEC, CastHandler::onInk)
                 .playToServer(Payloads.Spin.TYPE, Payloads.Spin.CODEC, CastHandler::onSpin)
+                .playToServer(Payloads.Breathe.TYPE, Payloads.Breathe.CODEC, CastHandler::onBreathe)
                 .playToClient(Payloads.Felt.TYPE, Payloads.Felt.CODEC, (p, c) -> client.felt(p))
                 .playToClient(Payloads.Lines.TYPE, Payloads.Lines.CODEC, (p, c) -> client.lines(p))
                 .playToClient(Payloads.Fx.TYPE, Payloads.Fx.CODEC, (p, c) -> client.fx(p))
                 .playToClient(Payloads.Reveal.TYPE, Payloads.Reveal.CODEC, (p, c) -> client.reveal(p))
-                .playToClient(Payloads.Learned.TYPE, Payloads.Learned.CODEC, (p, c) -> client.learned(p));
+                .playToClient(Payloads.Learned.TYPE, Payloads.Learned.CODEC, (p, c) -> client.learned(p))
+                .playToClient(Payloads.Opened.TYPE, Payloads.Opened.CODEC, (p, c) -> client.opened(p));
     }
 
     public static ResourceLocation id(String path) {

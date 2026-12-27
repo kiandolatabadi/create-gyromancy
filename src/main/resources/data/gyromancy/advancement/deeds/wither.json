@@ -1,0 +1,8 @@
+{
+ "parent": "gyromancy:deeds/root",
+ "criteria": {
+  "deed": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

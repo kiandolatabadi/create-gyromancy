@@ -37,6 +37,11 @@ public final class Later {
         JOBS.clear();
         Strike.forget();
         Loot.forget();
+        Scars.forget();
+        Timeline.forget();
+        HeldBreath.forget();
+        Feats.forget();
+        Sharing.forget();
         dev.gyromancy.item.Plates.forget();
         dev.gyromancy.world.Breath.forget();
         dev.gyromancy.block.PylonBlock.forget();

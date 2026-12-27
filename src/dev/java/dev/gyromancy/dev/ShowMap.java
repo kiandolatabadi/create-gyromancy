@@ -492,8 +492,8 @@ final class ShowMap {
         }
         write("mine", again);
         post(b(-44, 1, -6), Direction.SOUTH, "Reboucher|la mine", "function gyro:mine", DyeColor.YELLOW);
-        barrel(b(-52, 1, -6), wand("Droite : minage propre  |  Gauche : regard qui mine", "touch area gather break", "touch longer longer break"),
-                wand("Droite : souffle muet  |  Gauche : vision des minerais", "touch bolt impact self silence explode", "self area seek"),
+        barrel(b(-52, 1, -6), wand("Droite : minage et ramassage  |  Gauche : regard qui mine", "pair touch area break gather", "touch longer longer break"),
+                wand("Droite : trait foreur  |  Gauche : vision des minerais", "touch bolt break stronger", "self area seek"),
                 wand("Droite : toucher délicat  |  Gauche : tout ramasser", "touch break gentle", "self area area gather"));
     }
 
@@ -544,7 +544,7 @@ final class ShowMap {
         for (int i = 0; i < 2; i++) {
             ArmorStand a = new ArmorStand(level, o.getX() - 7.5 + i * 1.8, o.getY() + 1, o.getZ() + 11.5);
             a.setYRot(180);
-            a.setItemSlot(EquipmentSlot.CHEST, clad(i == 0 ? "touch flame push" : "touch storm", i == 0 ? Items.IRON_CHESTPLATE : Items.DIAMOND_CHESTPLATE));
+            a.setItemSlot(EquipmentSlot.CHEST, clad(i == 0 ? "touch flame" : "touch storm", i == 0 ? Items.IRON_CHESTPLATE : Items.DIAMOND_CHESTPLATE));
             level.addFreshEntity(a);
         }
         sign(b(-6, 1, 9), Direction.NORTH, "Plastrons|enchantés :|mets-les et va|au champ de tir", DyeColor.LIGHT_BLUE);
@@ -620,17 +620,20 @@ final class ShowMap {
                 set(x, 0, z, x == -62 ? Blocks.TUFF_BRICKS : Blocks.POLISHED_TUFF);
         set(-58, 1, -5, Blocks.AIR);
         board(-60, -7, Direction.EAST, "Champ de tir|Prends une|baguette,|trace un cercle");
-        ItemStack[][] kits = {{wand("Droite : trait de feu  |  Gauche : rayon de foudre", "touch bolt flame", "touch beam storm"), wand("Droite : bombe de feu  |  Gauche : essaim chercheur", "touch bolt impact self area flame push", "touch bolt split split homing"),
+        ItemStack[][] kits = {{wand("Droite : trait de feu  |  Gauche : rayon de foudre", "touch bolt flame", "touch beam storm"), wand("Droite : bombe de feu  |  Gauche : essaim chercheur", "touch bolt impact self area flame", "touch bolt split split homing"),
                 wand("Droite : trait de glace qui rebondit  |  Gauche : rayon qui revient", "touch bolt bounce frost", "touch beam return")},
                 {wand("Droite : zone de foudre  |  Gauche : pluie de feu", "touch area storm", "touch area longer flame"), wand("Droite : mur de glace  |  Gauche : zénith", "touch area faster longer frost", "touch area stronger storm"),
                         wand("Droite : onde  |  Gauche : dôme", "self area flame", "self area longer shield"), wand("Droite : aura  |  Gauche : sillage", "self longer frost", "self faster flame"),
                         wand("Droite : regard actif  |  Gauche : le plus proche", "touch longer longer flame", "closest storm")},
-                {wand("Droite : portail  |  Gauche : courant d'air", "touch beam blink", "touch beam lift"), wand("Droite : étoile filante  |  Gauche : lucioles", "touch bolt light", "self orbit light"),
-                        wand("Droite : lumières gardiennes  |  Gauche : lumières chasseuses", "self orbit shield", "self orbit seek"), wand("Droite : trait passeur  |  Gauche : aimant", "touch bolt blink", "self orbit gather")},
-                {wand("Droite : pont de glace  |  Gauche : grappin", "touch frost generate", "touch longer pull lift"), wand("Droite : singularité  |  Gauche : météore", "touch bolt impact self storm implode", "touch area slam explode gentle"),
-                        wand("Droite : jet de vapeur  |  Gauche : vol de vie", "self area water flame", "closest mend harm"), wand("Droite : leurre  |  Gauche : second souffle", "self veil blink", "self hasten mend"),
-                        wand("Droite : choc en chaîne  |  Gauche : stase", "touch area storm water", "touch area slow silence")}};
-        String[] names = {"Projectiles", "Formes", "Projectiles|enchantés", "Combinaisons"};
+                {wand("Droite : trait de feu  |  Gauche : éclat de glace", "touch bolt flame", "touch bolt frost"), wand("Droite : trait passeur  |  Gauche : grappin", "touch bolt blink", "touch bolt pull"),
+                        wand("Droite : trait foreur  |  Gauche : boulet", "touch bolt break", "touch bolt slam"), wand("Droite : rayon ardent  |  Gauche : arc électrique", "touch beam flame", "touch beam storm"),
+                        wand("Droite : portail  |  Gauche : courant d'air", "touch beam blink", "touch beam lift"), wand("Droite : siphon  |  Gauche : pont de glace", "touch beam mend", "touch beam frost"),
+                        wand("Droite : lumières gardiennes  |  Gauche : aimant", "self orbit shield", "self orbit gather"), wand("Droite : lumières chasseuses  |  Gauche : anneau de scies", "self orbit seek", "self orbit break"),
+                        wand("Droite : pas de givre  |  Gauche : anneau vivant", "self orbit frost", "self orbit grow")},
+                {wand("Droite : paire, casser et ramasser  |  Gauche : paire, cuire et ramasser", "pair touch area break gather", "pair self area items flame gather"),
+                        wand("Droite : trio là où le trait se plante  |  Gauche : trio sur soi", "touch bolt impact trio self slow expose storm", "trio self mend hasten shield"),
+                        wand("Droite : paire, deux cibles  |  Gauche : retour en arrière", "pair closest harm self mend", "self revert")}};
+        String[] names = {"Projectiles", "Formes", "Sorts|infusés", "Paire|et Trio"};
         for (int k = 0; k < 4; k++) {
             int z = -9 + k * 6;
             barrel(b(-60, 1, z), kits[k]);
@@ -695,7 +698,7 @@ final class ShowMap {
         // Three layers: what is seen, the command, and a cover.
         Direction out = in.getOpposite();
         live(wall.above(), Blocks.CHISELED_TUFF.defaultBlockState());
-        command(wall.above().relative(out), id.contains(" ") ? id : "function gyro:tp/" + id);
+        command(wall.above().relative(out), id.contains(" ") ? id : "function gyro:" + (id.contains("/") ? "" : "tp/") + id);
         live(wall.above().relative(in), facing(Blocks.POLISHED_BLACKSTONE_BUTTON, in));
         if (id.equals("braise"))
             gate = wall.above().relative(in);
@@ -726,6 +729,8 @@ final class ShowMap {
             gate(b(19, 1, 11 + i * 2), Direction.EAST, left[i][0], left[i][1], of(what[i], 1), DyeColor.YELLOW);
         gate(b(29, 1, 11), Direction.WEST, "confluence", "La Confluence|Le Gardien", of(Stuff.KEEPER_HALO.get(), 1), DyeColor.RED);
         gate(b(29, 1, 13), Direction.WEST, "nexus", "Les nexus", of(Stuff.HEARTGLASS.get(), 1), DyeColor.PINK);
+        gate(b(23, 1, 9), Direction.SOUTH, "arene", "Légendes et|terrain de jeu", of(Items.DRAGON_HEAD, 1), DyeColor.MAGENTA);
+        gate(b(26, 1, 9), Direction.SOUTH, "arene/neuve", "Remettre le|terrain à neuf", of(Items.CLOCK, 1), DyeColor.LIME);
         gate(b(29, 1, 15), Direction.WEST, "time set 1500", "Matin", of(Items.SUNFLOWER, 1), DyeColor.WHITE);
         gate(b(29, 1, 17), Direction.WEST, "time set 12500", "Coucher|de soleil", of(Items.ORANGE_TULIP, 1), DyeColor.WHITE);
         gate(b(29, 1, 19), Direction.WEST, "time set 15000", "Nuit", of(Items.CLOCK, 1), DyeColor.WHITE);
@@ -1033,6 +1038,180 @@ final class ShowMap {
         o = home;
     }
 
+    // ------------------------------------------------------------------ Legends, and a land to wreck
+
+    private static final int HALF = 64;
+    private BlockPos heart = BlockPos.ZERO;
+
+    /** The flattest dry land that isn't too close. */
+    private BlockPos arenaSpot() {
+        BlockPos best = null;
+        int least = 999;
+        for (int x = -640; x <= 640; x += 64)
+            for (int z = -640; z <= 640; z += 64) {
+                if (Math.hypot(x, z) < 260)
+                    continue;
+                int low = 999, high = -999;
+                for (int dx = -60; dx <= 60; dx += 20)
+                    for (int dz = -60; dz <= 60; dz += 20) {
+                        int y = rough(o.getX() + x + dx, o.getZ() + z + dz);
+                        low = Math.min(low, y);
+                        high = Math.max(high, y);
+                    }
+                if (low > 63 && high - low < least) {
+                    least = high - low;
+                    best = o.offset(x, 0, z);
+                }
+            }
+        LOG.info("SELFTEST arena at {} with {} blocks of relief", best, least);
+        return best == null ? o.offset(0, 0, 400) : best;
+    }
+
+    private final List<BlockState> before = new ArrayList<>();
+
+    /** How many solid blocks of the arena aren't what they were the first time. */
+    private int land() {
+        boolean first = before.isEmpty();
+        int i = 0, other = 0;
+        for (BlockPos p : BlockPos.betweenClosed(heart.offset(-HALF, -44, -HALF), heart.offset(HALF, 60, HALF))) {
+            BlockState s = level.getBlockState(p);
+            if (first)
+                before.add(s);
+            else if (before.get(i++).getBlock() != s.getBlock() && ++other < 12)
+                LOG.info("SELFTEST other {} was {} is {}", p.toShortString(), before.get(i - 1).getBlock(), s.getBlock());
+        }
+        return other;
+    }
+
+    private void cabin(BlockPos at, Block wood, Block log) {
+        for (int x = -3; x <= 3; x++)
+            for (int z = -3; z <= 3; z++) {
+                boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3, corner = Math.abs(x) == 3 && Math.abs(z) == 3;
+                BlockPos g = at.offset(x, 0, z);
+                for (int y = -4; y <= 0; y++)
+                    set(g.above(y), Blocks.COBBLESTONE.defaultBlockState());
+                for (int y = 1; y <= 4; y++)
+                    set(g.above(y), corner ? log.defaultBlockState() : edge && !(x == 0 && z == 3 && y < 3) ? y == 2 && (x + z) % 2 == 0 ? Blocks.GLASS.defaultBlockState() : wood.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                set(g.above(5), wood.defaultBlockState());
+                if (Math.abs(x) < 3 && Math.abs(z) < 3)
+                    set(g.above(6), wood.defaultBlockState());
+            }
+        barrel(at.offset(-2, 1, -2), of(Items.BREAD, 12), of(Items.IRON_INGOT, 20), of(Items.DIAMOND, 3), of(Items.APPLE, 9));
+        set(at.offset(2, 1, -2), Blocks.CRAFTING_TABLE.defaultBlockState());
+        set(at.offset(0, 4, 0), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+    }
+
+    private void arena() {
+        BlockPos home = o, spot = arenaSpot();
+        load(level, spot, 6);
+        heart = spot.atY(ground(spot.getX(), spot.getZ()));
+        o = heart;
+        // Three cabins and a tower.
+        for (int[] c : new int[][] {{-26, -18}, {-14, -30}, {-34, -32}}) {
+            int y = ground(heart.getX() + c[0], heart.getZ() + c[1]);
+            cabin(new BlockPos(heart.getX() + c[0], y, heart.getZ() + c[1]), c[0] == -14 ? Blocks.CHERRY_PLANKS : Blocks.SPRUCE_PLANKS, c[0] == -14 ? Blocks.CHERRY_LOG : Blocks.SPRUCE_LOG);
+        }
+        BlockPos tower = heart.offset(30, 0, -28).atY(ground(heart.getX() + 30, heart.getZ() - 28));
+        for (int y = -4; y <= 18; y++)
+            for (int x = -3; x <= 3; x++)
+                for (int z = -3; z <= 3; z++) {
+                    double far = Math.hypot(x, z);
+                    if (far < 3.6)
+                        set(tower.offset(x, y, z), (far > 2.6 ? y == 18 && (x + z) % 2 == 0 ? Blocks.AIR : random.nextInt(5) == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS : y % 6 == 0 ? Blocks.SPRUCE_PLANKS : Blocks.AIR).defaultBlockState());
+                }
+        // A cliff full of ore.
+        for (int x = -14; x <= 14; x++)
+            for (int z = 0; z <= 10; z++) {
+                int h = (int) (13 - Math.abs(x) * 0.35 - Math.abs(z - 6) * 0.8 + random.nextInt(2)), y0 = ground(heart.getX() + 34, heart.getZ() + 20);
+                for (int y = -4; y <= h; y++) {
+                    int luck = random.nextInt(100);
+                    set(new BlockPos(heart.getX() + 34 + x, y0 + y, heart.getZ() + 20 + z), (luck < 4 ? Blocks.IRON_ORE : luck < 6 ? Blocks.GOLD_ORE : luck < 9 ? Blocks.COAL_ORE : luck < 10 ? Blocks.DIAMOND_ORE : luck < 13 ? Blocks.COPPER_ORE : Blocks.STONE).defaultBlockState());
+                }
+            }
+        // A dead patch, for Genesis.
+        for (int x = -20; x <= 20; x++)
+            for (int z = -20; z <= 20; z++) {
+                int wx = heart.getX() - 34 + x, wz = heart.getZ() + 26 + z;
+                if (Math.hypot(x, z) > 19 + random.nextInt(3))
+                    continue;
+                int y = ground(wx, wz);
+                for (int k = 1; k < 20; k++)
+                    set(new BlockPos(wx, y + k, wz), Blocks.AIR.defaultBlockState());
+                for (int k = 0; k < 3; k++)
+                    set(new BlockPos(wx, y - k, wz), (random.nextInt(7) == 0 ? Blocks.GRAVEL : random.nextInt(9) == 0 ? Blocks.COARSE_DIRT : Blocks.SAND).defaultBlockState());
+            }
+        for (int i = 0; i < 26; i++) {
+            int x = random.nextInt(90) - 45, z = random.nextInt(90) - 45;
+            if (Math.hypot(x, z) > 18 && !(x < -12 && z > 4) && !(x < -6 && z < -12) && !(x > 16))
+                run("place feature minecraft:" + (random.nextBoolean() ? "oak" : "birch") + " " + xyz(new BlockPos(heart.getX() + x, ground(heart.getX() + x, heart.getZ() + z) + 1, heart.getZ() + z)));
+        }
+        lodge();
+        o = home;
+    }
+
+    /** Where Legends are taken in hand: at the edge of the arena, with a full nexus, so that nothing costs anything. */
+    private void lodge() {
+        int gx = heart.getX(), gz = heart.getZ() + 52;
+        // On its highest corner, so that nothing hides the arena.
+        int top = 0;
+        for (int x = -16; x <= 16; x += 4)
+            for (int z = -22; z <= 8; z += 3)
+                top = Math.max(top, ground(gx + x, gz + z));
+        o = new BlockPos(gx, top, gz);
+        for (int k = 1; k <= 14; k++)
+            for (int x = -5; x <= 5; x++)
+                for (int y = ground(gx + x, gz - 6 - k) - top; y <= -k; y++)
+                    set(x, y, -6 - k, (y == -k ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState());
+        for (int x = -17; x <= 17; x++)
+            for (int z = -6; z <= 9; z++)
+                for (int y = -8; y <= 14; y++)
+                    set(x, y, z, y > 0 ? Blocks.AIR : y == 0 ? Blocks.POLISHED_TUFF : Blocks.DEEPSLATE_BRICKS);
+        pavilion(-13, -2, 13, 8, 5, Blocks.CALCITE, Blocks.WAXED_CUT_COPPER);
+        String[][] all = {{"Chute|du ciel", "touch slam explode flame"}, {"Trou noir", "touch implode silence condense"}, {"Appel|du dragon", "self summon flame lift"}, {"Vol|supersonique", "self lift push hasten"},
+                {"Dernier mot", "touch harm wither strip"}, {"Rembobinage", "self revert slow mend"}, {"Souffle|retenu", "self slow silence frost"}, {"Apothéose", "self shield hasten light"}, {"Colosse", "self grow slam shield"},
+                {"Mille lames", "self harm light scatter"}, {"Tempête", "touch storm water lift"}, {"Genèse", "touch grow water generate"}, {"La Grande|Roue", "touch light storm harm"}};
+        ItemStack[] every = new ItemStack[8];
+        for (int i = 0; i < all.length; i++) {
+            int x = -12 + i * 2;
+            ItemStack w = wand("Droite : " + all[i][0].replace("|", " ") + "  |  Gauche : retour en arrière", all[i][1], "self revert");
+            barrel(b(x, 1, 7), w);
+            set(x, 1, 8, Blocks.TUFF_BRICKS);
+            set(x, 2, 8, Blocks.TUFF_BRICKS);
+            set(x, 3, 8, Blocks.TUFF_BRICKS);
+            sign(b(x, 2, 7), Direction.NORTH, all[i][0], i == 12 ? DyeColor.YELLOW : DyeColor.MAGENTA);
+        }
+        for (int i = 0; i < 7; i++)
+            every[i] = wand("Droite : " + all[i * 2][0].replace("|", " ") + "  |  Gauche : " + (i < 6 ? all[i * 2 + 1][0].replace("|", " ") : "retour en arrière"), all[i * 2][1], i < 6 ? all[i * 2 + 1][1] : "self revert");
+        every[7] = of(Gyromancy.GRIMOIRE.get(), 1);
+        barrel(b(-10, 1, 1), every);
+        board(-10, 0, Direction.NORTH, "Toutes les|Légendes|en 7 baguettes");
+        board(0, -4, Direction.NORTH, "Le terrain de jeu|Tout se casse,|tout revient,|rien ne coûte");
+        // Six winds, one table.
+        live(b(0, 1, 3), Stuff.NEXUS.get(NexusBlock.Size.HEARTGLASS).get().defaultBlockState());
+        for (int i = 0; i < 6; i++)
+            pylon(level, b(-5 + i * 2, 1, 5), PylonBlock.Size.STURDY, Current.PURE[i]);
+        String at = xyz(new Vec3(heart.getX() + 0.5, heart.getY() + 2, heart.getZ() + 0.5));
+        List<String> horde = new ArrayList<>(), herd = new ArrayList<>();
+        for (int i = 0; i < 36; i++) {
+            double a = i * 2.4, r = 4 + i * 0.55;
+            int x = (int) (heart.getX() + Math.cos(a) * r), z = (int) (heart.getZ() + Math.sin(a) * r), y = ground(x, z) + 1;
+            String who = i % 5 == 4 ? "stray" : i % 7 == 3 ? "cave_spider" : "husk";
+            horde.add("summon minecraft:" + who + " " + x + " " + y + " " + z + " {Tags:[\"horde\"],PersistenceRequired:1b}");
+            if (i < 14)
+                herd.add("summon minecraft:" + (i % 3 == 0 ? "sheep" : i % 3 == 1 ? "cow" : "pig") + " " + x + " " + y + " " + z);
+        }
+        write("arene/horde", horde);
+        write("arene/betes", herd);
+        write("arene/gardien", List.of("summon minecraft:warden " + at + " {PersistenceRequired:1b}"));
+        write("arene/wither", List.of("summon minecraft:wither " + at.replaceFirst(" (\\S+) ", " " + (heart.getY() + 12) + " ")));
+        write("arene/neuve", List.of("gyromancy arena reset"));
+        write("arene/savoir", List.of("execute as @p run gyromancy everything"));
+        String[][] posts = {{"TOUT|REMETTRE|À NEUF", "arene/neuve"}, {"Une horde", "arene/horde"}, {"Un Warden", "arene/gardien"}, {"Un Wither", "arene/wither"}, {"Des bêtes", "arene/betes"}, {"Tout savoir|(grimoire|complet)", "arene/savoir"}};
+        for (int i = 0; i < posts.length; i++)
+            post(b(-3 + i * 3, 1, -1), Direction.NORTH, posts[i][0], "function gyro:" + posts[i][1], i == 0 ? DyeColor.LIME : i == 5 ? DyeColor.PINK : DyeColor.RED);
+        place(level, "arene", b(0, 1, -5).getBottomCenter(), heart.getCenter().add(0, 1, 0));
+    }
+
     // ------------------------------------------------------------------ the order of things
 
     /** One piece of work on the server. The client waits for it, so that nothing runs behind. */
@@ -1073,7 +1252,7 @@ final class ShowMap {
             Minecraft.getInstance().options.hideGui = true;
         });
         t.then(5, () -> SelfTest.run("gamerule doFireTick false", "gamerule keepInventory true", "gamerule commandBlockOutput false", "gamerule doTraderSpawning false", "gamerule doPatrolSpawning false", "gamerule announceAdvancements false",
-                "gamerule commandModificationBlockLimit 2000000", "gyromancy glyphs all", "time set 1500"));
+                "gamerule commandModificationBlockLimit 2000000", "gyromancy everything", "time set 1500"));
         work("place", () -> {
             level = SelfTest.server().overworld();
             functions = level.getServer().getWorldPath(LevelResource.DATAPACK_DIR).resolve("gyromancy_domaine/data/gyro/function");
@@ -1137,6 +1316,32 @@ final class ShowMap {
             place(level, "balise", p.offset(1, 1, 3).getBottomCenter(), p.getCenter().add(0, 2, -0.5));
         });
         work("nexus", this::nexus);
+        work("arena", this::arena);
+        visit(() -> find("arene"), 60);
+        work("arena kept", () -> run("gyromancy arena save " + xyz(heart.offset(-HALF, -44, -HALF)) + " " + xyz(heart.offset(HALF, 60, HALF))));
+        // Wreck it, look, and see that it comes back.
+        t.then(5, () -> SelfTest.run("reload", "gamemode creative @p"));
+        t.then(60, () -> SelfTest.run("function gyro:arene/horde"));
+        work("count", this::land);
+        String[][] few = {{"touch slam explode flame", "52", "30"}, {"touch storm water lift", "90", "0"}, {"touch light storm harm", "75", "40"}, {"touch implode silence condense", "110", "0"}};
+        for (String[] f : few) {
+            t.then(5, () -> SelfTest.server().execute(() -> {
+                var me = SelfTest.me();
+                me.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SelfTest.wand(5, f[0], "self revert"));
+                me.teleportTo(level, heart.getX() + 0.5, ground(heart.getX(), heart.getZ() + 44) + 9, heart.getZ() + 44.5, 180, 14);
+            }));
+            t.then(4, SelfTest::fly);
+            t.then(25, () -> SelfTest.server().execute(() -> LOG.info("SELFTEST arena cast {} {}", f[0], dev.gyromancy.spell.CastHandler.cast(SelfTest.me(), true))));
+            t.then(Integer.parseInt(f[1]), () -> SelfTest.picture("a-" + f[0].split(" ")[1] + "-0"));
+            if (!f[2].equals("0"))
+                t.then(Integer.parseInt(f[2]), () -> SelfTest.picture("a-" + f[0].split(" ")[1] + "-1"));
+            t.then(170, () -> {});
+        }
+        work("wrecked", () -> LOG.info("SELFTEST blocks wrecked: {}", land()));
+        t.then(5, () -> SelfTest.run("gyromancy arena reset"));
+        t.then(90, () -> {});
+        work("again", () -> LOG.info("SELFTEST blocks still wrecked: {}", land()));
+        t.then(5, () -> SelfTest.picture("a-reset"));
         work("confluence", () -> {
             BlockPos a = Ruins.confluence(level, o);
             place(level, "confluence", a.offset(19, 1, 6).getBottomCenter(), a.getCenter().add(0, 2.5, 0));
@@ -1145,7 +1350,7 @@ final class ShowMap {
         visit(() -> find("confluence"), 260);
         work("way back", () -> {
             Place p = find("confluence");
-            barrel(BlockPos.containing(p.at).offset(1, 0, 2), of(Stuff.RADIANT_CRYSTAL.get(), 16), wand("Droite : bombe de feu  |  Gauche : rayon de foudre", "touch bolt impact self area flame push", "touch beam storm"), of(Items.GOLDEN_APPLE, 8));
+            barrel(BlockPos.containing(p.at).offset(1, 0, 2), of(Stuff.RADIANT_CRYSTAL.get(), 16), wand("Droite : bombe de feu  |  Gauche : rayon de foudre", "touch bolt impact self area flame", "touch beam storm"), of(Items.GOLDEN_APPLE, 8));
             level.setBlockAndUpdate(BlockPos.containing(p.at).relative(Direction.EAST, 2).below(), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
         });
         visit(() -> find("ciel"), 60);
@@ -1168,7 +1373,7 @@ final class ShowMap {
             LOG.info("SELFTEST bearing {} {}", q, level.getBlockEntity(q) instanceof MechanicalBearingBlockEntity m && m.isRunning());
         }));
         // A look at each place, once.
-        String[] ids = {"vent", "maree", "profondeurs", "ciel", "braise", "vide", "camp", "pierres", "atelier", "observatoire", "balise", "confluence", "nexus"};
+        String[] ids = {"vent", "maree", "profondeurs", "ciel", "braise", "vide", "camp", "pierres", "atelier", "observatoire", "balise", "confluence", "nexus", "arene"};
         for (String id : ids) {
             visit(() -> find(id), 70);
             if (List.of("vent", "maree", "profondeurs", "ciel", "braise", "vide").contains(id))
@@ -1207,7 +1412,7 @@ final class ShowMap {
                 if (!a.getTags().contains("enclos"))
                     a.discard();
             me.getInventory().clearContent();
-            me.getInventory().setItem(0, wand("Droite : bombe de feu  |  Gauche : minage propre", "touch bolt impact self area flame push", "touch area gather break"));
+            me.getInventory().setItem(0, wand("Droite : bombe de feu  |  Gauche : minage et ramassage", "touch bolt impact self area flame", "pair touch area break gather"));
             me.getInventory().setItem(1, of(Stuff.CURRENT_LENS.get(), 1));
             me.getInventory().setItem(2, of(Gyromancy.GRIMOIRE.get(), 1));
             me.getInventory().setItem(3, of(Gyromancy.RUNE_CHISEL.get(), 1));

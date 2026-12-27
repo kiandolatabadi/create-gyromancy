@@ -63,12 +63,12 @@ public final class SelfTest {
     private record Step(int pause, Runnable run) {}
 
     private final Deque<Step> steps = new ArrayDeque<>();
-    private boolean asked, started, hidden;
+    private boolean asked, started, hidden, second;
     private int wait;
     private final String scene = System.getProperty("gyromancy.selftest", "");
 
     public SelfTest() {
-        if ((List.of("map", "look", "photos").contains(scene)) && MC != null && MC.getWindow() != null)
+        if ((List.of("map", "look", "photos", "pack").contains(scene)) && MC != null && MC.getWindow() != null)
             MC.execute(() -> org.lwjgl.glfw.GLFW.glfwHideWindow(MC.getWindow().getWindow()));
         if (!scene.isEmpty())
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
@@ -76,7 +76,7 @@ public final class SelfTest {
 
     private void tick() {
         // Building the map is nothing to look at: no window, no sound.
-        if ((List.of("map", "look", "photos").contains(scene)) && !hidden) {
+        if ((List.of("map", "look", "photos", "pack").contains(scene)) && !hidden) {
             hidden = true;
             org.lwjgl.glfw.GLFW.glfwHideWindow(MC.getWindow().getWindow());
             MC.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
@@ -85,20 +85,38 @@ public final class SelfTest {
         }
         if (!asked && MC.screen instanceof TitleScreen && MC.getOverlay() == null) {
             asked = true;
-            if (List.of("look", "photos").contains(scene)) {
+            if (List.of("look", "photos").contains(scene) || scene.equals("pack") && !second) {
                 MC.createWorldOpenFlows().openWorld("Gyromancy - Presentation", () -> LOG.error("SELFTEST the world didn't open"));
                 return;
             }
             String name = scene.equals("map") ? "Gyromancy - Presentation" : "selftest-" + System.currentTimeMillis();
-            boolean flat = !List.of("geode", "sky", "workshop", "wilds", "casts", "more", "heights", "round", "map").contains(scene);
+            boolean flat = !List.of("geode", "sky", "workshop", "wilds", "casts", "more", "heights", "round", "map", "pack", "legends").contains(scene);
             MC.createWorldOpenFlows().createFreshLevel(name, new LevelSettings(name, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(),
                     WorldDataConfiguration.DEFAULT), new WorldOptions(5, true, false), access -> access.registryOrThrow(Registries.WORLD_PRESET)
                     .getHolderOrThrow(flat ? WorldPresets.FLAT : WorldPresets.NORMAL).value().createWorldDimensions(), MC.screen);
+        }
+        // Other mods may greet the player with a screen of their own.
+        if (scene.equals("pack") && !started && MC.player != null && MC.screen != null && MC.player.tickCount > 60) {
+            LOG.info("SELFTEST screen {}", MC.screen.getClass().getName());
+            MC.setScreen(null);
         }
         if (MC.player == null || MC.getSingleplayerServer() == null || !started && MC.screen != null)
             return;
         if (!started) {
             started = true;
+            if (scene.equals("pack")) {
+                if (second)
+                    new PackTest(this).travel();
+                else
+                    new PackTest(this).map();
+                then(10, second ? MC::stop : () -> {
+                    second = true;
+                    asked = started = false;
+                    MC.level.disconnect();
+                    MC.disconnect(new TitleScreen());
+                });
+                return;
+            }
             if (List.of("look", "photos").contains(scene)) {
                 if (scene.equals("look"))
                     look();
@@ -112,6 +130,8 @@ public final class SelfTest {
             switch (scene) {
                 case "wands" -> wands();
                 case "book" -> book();
+                case "journal" -> journal();
+                case "legends" -> legends();
                 case "round" -> round();
                 case "map" -> new ShowMap(this).build();
                 case "geode" -> geode();
@@ -258,12 +278,12 @@ public final class SelfTest {
         then(4, () -> MC.options.keyUse.setDown(false));
         Vec3 right = new Vec3(8, 1, 8);
         shot(p + "04-beam", true, "touch beam storm", -5, 7, new Vec3(12, 1.4, 9), 4);
-        shot(p + "05-burst", true, "self area flame push", 0, 9, right, 6, "execute at @p run summon sheep ~ ~ ~9 {NoAI:1b}");
+        shot(p + "05-burst", true, "self area flame", 0, 9, right, 6, "execute at @p run summon sheep ~ ~ ~9 {NoAI:1b}");
         shot(p + "06-area", true, "touch area area grow", 0, 9, new Vec3(0, 0, 9.2), 11);
         shot(p + "07-aura", true, "self longer mend hasten", 0, 9, right, 50, "execute at @p run summon armor_stand ~ ~ ~9");
         shot(p + "08-dome", true, "self area longer shield", 0, 11, right, 50, "execute at @p run summon armor_stand ~ ~ ~11");
         shot(p + "09-wall", false, "touch area faster longer frost", 0, 5, new Vec3(0, 0, 10), 40);
-        shot(p + "10-rain", true, "touch area longer water grow", 0, 6, new Vec3(0, 0, 13), 50);
+        shot(p + "10-rain", true, "touch area longer grow", 0, 6, new Vec3(0, 0, 13), 50);
         shot(p + "11-orbit", false, "self orbit harm", 0, 7, right, 40, "execute at @p run summon armor_stand ~ ~ ~7");
         shot(p + "12-zenith", true, "touch area stronger storm", 0, 5, new Vec3(0, 0, 14), 16);
         shot(p + "13-pillar", true, "touch area stronger storm", 0, 5, new Vec3(0, 0, 14), 25);
@@ -411,7 +431,7 @@ public final class SelfTest {
         shot("r-13-portal", true, "touch beam blink", -4, 7, new Vec3(9, 1.5, 9), 20);
         shot("r-14-updraft", true, "touch beam lift", 0, 5, new Vec3(0, 0, 11), 20);
         shot("r-15-wall", true, "touch area faster longer frost", 0, 4, new Vec3(0, 0, 10), 40);
-        shot("r-16-rain", true, "touch area longer water grow", 0, 6, new Vec3(0, 0, 13), 50);
+        shot("r-16-rain", true, "touch area longer grow", 0, 6, new Vec3(0, 0, 13), 50);
         shot("r-17-zenith", true, "touch area stronger storm", 0, 5, new Vec3(0, 0, 14), 20);
         shot("r-18-mistake", true, "touch bolt flame grow", 0, 5, new Vec3(0, 1.6, 0), 9);
         // The stand with a mistake, and one without.
@@ -424,7 +444,7 @@ public final class SelfTest {
                     s.handle = new ItemStack(Gyromancy.HANDLES.get(Handle.BRASS).get());
                     s.jewel = new ItemStack(Gyromancy.JEWELS.get(Jewel.GEARED).get());
                     s.gear = new ItemStack(Gyromancy.GEARS.get(Gear.PLAIN).get());
-                    s.gear.set(Gyromancy.RINGS.get(), Rings.EMPTY.with(true, glyphs(i == 0 ? "touch bolt flame grow" : "touch bolt impact self area flame push")));
+                    s.gear.set(Gyromancy.RINGS.get(), Rings.EMPTY.with(true, glyphs(i == 0 ? "touch bolt flame grow" : "touch bolt impact self area flame")));
                     s.tight = 1;
                     s.notifyUpdate();
                 }
@@ -435,7 +455,7 @@ public final class SelfTest {
         then(3, () -> MC.options.hideGui = false);
         then(40, () -> picture("r-20-stands"));
         // The grimoire.
-        then(3, () -> hold(wand(4, "touch bolt impact self area flame push", "touch storm grow")));
+        then(3, () -> hold(wand(4, "touch bolt impact self area flame", "touch storm grow")));
         then(5, () -> MC.setScreen(new GrimoireScreen()));
         then(12, () -> picture("r-book-0"));
         double[][] clicks = {{60, 26}, {29, 57}, {19 + 2 * 20 + 8, 26}, {29, 57}, {344, 26}, {19 + 5 * 20 + 8, 26}, {19 + 6 * 20 + 8, 26}, {19 + 7 * 20 + 8, 26}, {24, 106}};
@@ -461,13 +481,124 @@ public final class SelfTest {
 
     private static void click(double x, double y) {
         var screen = MC.screen;
-        float s = Math.min(1, Math.min(screen.width / 392F, screen.height / 232F));
-        screen.mouseClicked((screen.width - 384 * s) / 2 + x * s, (screen.height - 224 * s) / 2 + y * s, 0);
-        screen.mouseReleased((screen.width - 384 * s) / 2 + x * s, (screen.height - 224 * s) / 2 + y * s, 0);
+        float s = Math.min(1, Math.min(screen.width / 392F, screen.height / 252F));
+        screen.mouseClicked((screen.width - 384 * s) / 2 + x * s, (screen.height - 244 * s) / 2 + y * s, 0);
+        screen.mouseReleased((screen.width - 384 * s) / 2 + x * s, (screen.height - 244 * s) / 2 + y * s, 0);
+    }
+
+    /** Every Legend once, cast by the player, then what the grimoire says while it is being discovered. */
+    private void legends() {
+        then(10, () -> run("gamerule keepInventory true", "difficulty hard", "time set 9000", "effect give @p minecraft:resistance infinite 4 true", "item replace entity @p armor.head with minecraft:turtle_helmet"));
+        then(40, () -> run("execute as @p at @s run tp @s ~ ~ ~ 0 8"));
+        Object[][] all = {{"SKYFALL", "touch slam explode flame", 0, new int[] {45, 24, 20}}, {"BLACK_HOLE", "touch implode silence condense", 0, new int[] {60, 60, 78}}, {"GREAT_WHEEL", "touch light storm harm", 0, new int[] {30, 40, 60}},
+                {"TEMPEST", "touch storm water lift", 0, new int[] {60, 60}}, {"GENESIS", "touch grow water generate", 0, new int[] {60, 120}}, {"THOUSAND_BLADES", "self harm light scatter", 2, new int[] {30, 40}},
+                {"LAST_WORD", "touch harm wither strip", 0, new int[] {42, 22}}, {"HELD_BREATH", "self slow silence frost", 0, new int[] {20}}, {"REWIND", "self revert slow mend", 2, new int[] {16, 20}}, {"APOTHEOSIS", "self shield hasten light", 1, new int[] {14, 40}},
+                {"COLOSSUS", "self grow slam shield", 1, new int[] {30}}, {"DRAGON_CALL", "self summon flame lift", 1, new int[] {40, 30}}, {"SONIC_FLIGHT", "self lift push hasten", 1, new int[] {12, 30, 40}}};
+        for (Object[] one : all) {
+            String name = ((String) one[0]).toLowerCase(Locale.ROOT);
+            then(10, () -> run("effect clear @p", "effect give @p minecraft:resistance infinite 4 true", "kill @e[type=!player]", "execute as @p at @s positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 " + (one[2].equals(0) ? 9 : 4)));
+            then(6, () -> server().execute(() -> {
+                ServerPlayer me = me();
+                for (int i = 0; i < 12; i++) {
+                    int x = me.getBlockX() - 9 + i % 4 * 6, z = me.getBlockZ() + 18 + i / 4 * 7;
+                    var husk = net.minecraft.world.entity.EntityType.HUSK.create(me.serverLevel());
+                    husk.moveTo(x, me.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z, 180, 0);
+                    husk.setPersistenceRequired();
+                    me.serverLevel().addFreshEntity(husk);
+                }
+                me.setItemInHand(InteractionHand.MAIN_HAND, wand(5, (String) one[1], "self revert"));
+            }));
+            then(4, () -> MC.options.setCameraType((int) one[2] == 0 ? net.minecraft.client.CameraType.FIRST_PERSON : (int) one[2] == 1 ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+            then(14, () -> server().execute(() -> {
+                ServerPlayer me = me();
+                if (name.equals("last_word"))
+                    me.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, me.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, me.getBoundingBox().inflate(60)).stream().min(java.util.Comparator.comparingDouble(me::distanceToSqr)).map(h -> h.getBoundingBox().getCenter()).orElse(me.getEyePosition()));
+                LOG.info("SELFTEST {} cast: {}", name, CastHandler.cast(me, true));
+            }));
+            int[] when = (int[]) one[3];
+            for (int i = 0; i < when.length; i++) {
+                int n = i;
+                if (name.equals("dragon_call") && i == 0)
+                    then(10, () -> MC.options.keyUp.setDown(true));
+                if (name.equals("dragon_call") && i == 1)
+                    then(1, () -> MC.options.keyAttack.setDown(true));
+                then(when[i], () -> picture("l-" + name + "-" + n));
+            }
+            then(8, () -> {
+                MC.options.keyUp.setDown(false);
+                MC.options.keyAttack.setDown(false);
+                LOG.info("SELFTEST {} left {} husks, player at {}", name, me().serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, me().getBoundingBox().inflate(90)).size(), me().position());
+            });
+            if (name.equals("black_hole") || name.equals("genesis") || name.equals("skyfall")) {
+                then(name.equals("skyfall") ? 40 : 60, () -> server().execute(() -> {
+                    me().getCooldowns().removeCooldown(me().getMainHandItem().getItem());
+                    LOG.info("SELFTEST revert after {}: {}", name, CastHandler.cast(me(), false));
+                }));
+                then(50, () -> picture("l-" + name + "-healed"));
+            }
+            then(30, () -> run("execute as @p at @s run tp @s ~70 ~ ~"));
+            then(50, () -> {});
+        }
+        then(5, () -> MC.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        then(5, () -> run("kill @e[type=!player]", "gamemode survival @p", "gyromancy glyphs none"));
+        then(5, () -> server().execute(() -> {
+            me().setData(Gyromancy.JOURNAL, dev.gyromancy.glyph.Journal.NONE);
+            Knowledge k = Knowledge.NONE;
+            for (Glyph g : List.of(Glyph.TOUCH, Glyph.BOLT, Glyph.FLAME, Glyph.SELF, Glyph.PULL, Glyph.FROST, Glyph.BEAM))
+                k = k.unlock(g).ink(g);
+            me().setData(Gyromancy.KNOWLEDGE, k);
+            dev.gyromancy.glyph.Journal.learn(me(), List.of("spell.fire_bolt", "current.wind", "current.tide", "feat.skyfall", "feat.black_hole", "legend.black_hole"));
+        }));
+        then(40, () -> MC.setScreen(new GrimoireScreen()));
+        double[][] clicks = {{29, 26}, {128, 26}, {110, 65}, {30, 77}, {148, 26}, {30, 105}, {168, 26}, {30, 68}, {30, 90}};
+        for (int i = 0; i < clicks.length; i++) {
+            int n = i;
+            then(4, () -> click(clicks[n][0], clicks[n][1]));
+            then(8, () -> picture("l-book-" + n));
+        }
+        then(5, () -> MC.setScreen(null));
+    }
+
+    /** The journal at the bottom of the grimoire, unread, half read and read. */
+    private void journal() {
+        then(5, () -> run("gamemode survival @p"));
+        then(3, () -> server().execute(() -> {
+            for (String deed : List.of("stand", "wand", "pylon"))
+                server().getCommands().performPrefixedCommand(server().createCommandSourceStack(), "advancement grant @a only gyromancy:deeds/" + deed);
+            for (String id : List.of("singing_stand", "rune_chisel", "andesite_coupling", "andesite_pylon", "brass_pylon", "resonant_crystal", "andesite_hub", "andesite_handle"))
+                me().getInventory().add(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Gyromancy.id(id))));
+        }));
+        then(30, () -> picture("j-toast"));
+        then(2, () -> LOG.info("SELFTEST journal: {}", dev.gyromancy.glyph.Journal.of(MC.player).open()));
+        then(5, () -> MC.setScreen(new GrimoireScreen()));
+        double[][] clicks = {{30, 232}, {60, 74}, {60, 102}, {90, 232}, {60, 68}, {60, 82}, {120, 232}, {180, 232}};
+        for (int i = 0; i < clicks.length; i++) {
+            int n = i;
+            then(4, () -> click(clicks[n][0], clicks[n][1]));
+            then(8, () -> picture("j-" + n));
+        }
+        then(5, () -> run("gamemode creative @p"));
+        double[][] all = {{180, 232}, {60, 124}, {60, 68}, {150, 232}, {120, 232}, {60, 96}, {60, 26}};
+        for (int i = 0; i < all.length; i++) {
+            int n = i;
+            then(4, () -> click(all[n][0], all[n][1]));
+            then(8, () -> picture("j-all-" + n));
+        }
+        then(5, () -> MC.setScreen(null));
+        // The quests, when their mod is there.
+        then(10, () -> {
+            try {
+                Class.forName("dev.ftb.mods.ftbquests.client.ClientQuestFile").getMethod("openGui").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                LOG.info("SELFTEST no quests: {}", e.toString());
+            }
+        });
+        then(30, () -> picture("j-quests"));
+        then(5, () -> MC.setScreen(null));
     }
 
     private void book() {
-        then(10, () -> hold(wand(5, "touch bolt impact self area flame push self area grow", "touch area gather break")));
+        then(10, () -> hold(wand(5, "touch bolt impact self area flame self area grow", "pair touch area break gather")));
         then(10, () -> MC.setScreen(new GrimoireScreen()));
         then(30, () -> picture("b-1"));
         then(3, () -> run("gamemode survival @p"));
@@ -492,9 +623,9 @@ public final class SelfTest {
     /** Draws a glyph on the board with real mouse calls. */
     private static void trace(Glyph g, float share, boolean release) {
         var screen = MC.screen;
-        float left = (screen.width - 384 * Math.min(1, screen.width / 392F)) / 2, top = (screen.height - 224) / 2F, s = Math.min(1, Math.min(screen.width / 392F, screen.height / 232F));
+        float left = (screen.width - 384 * Math.min(1, screen.width / 392F)) / 2, top = (screen.height - 224) / 2F, s = Math.min(1, Math.min(screen.width / 392F, screen.height / 252F));
         left = (screen.width - 384 * s) / 2;
-        top = (screen.height - 224 * s) / 2;
+        top = (screen.height - 244 * s) / 2;
         int n = Math.round((g.path.length / 2 - 1) * share);
         for (int i = 0; i <= n; i++) {
             double x = left + s * (57 + Glyph.gridX(g.path[i * 2], g.path[i * 2 + 1]) * 17), y = top + s * (163 + Glyph.gridY(g.path[i * 2 + 1]) * 17);

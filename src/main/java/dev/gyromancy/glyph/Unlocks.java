@@ -50,7 +50,7 @@ public final class Unlocks {
         teach(player, found);
     }
 
-    private static void teach(ServerPlayer player, List<Glyph> glyphs) {
+    public static void teach(ServerPlayer player, List<Glyph> glyphs) {
         Knowledge known = Knowledge.of(player);
         List<Glyph> fresh = glyphs.stream().filter(g -> !Knowledge.of(player).unlocked().contains(g)).toList();
         if (fresh.isEmpty())
@@ -59,6 +59,7 @@ public final class Unlocks {
             known = known.unlock(g);
         player.setData(Gyromancy.KNOWLEDGE, known);
         PacketDistributor.sendToPlayer(player, new Learned(fresh));
+        dev.gyromancy.spell.Sharing.glyphs(player, fresh);
     }
 
     // ------------------------------------------------------------------ secret deeds
@@ -92,7 +93,7 @@ public final class Unlocks {
         return n;
     }
 
-    private static void award(ServerPlayer player, String deed) {
+    public static void award(ServerPlayer player, String deed) {
         AdvancementHolder a = player.server.getAdvancements().get(Gyromancy.id("deeds/" + deed));
         if (a != null)
             player.getAdvancements().award(a, "deed");

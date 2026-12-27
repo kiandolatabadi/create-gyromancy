@@ -10,7 +10,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -32,6 +31,8 @@ public class SpellBolt extends SpellEntity {
 
     /** A Bolt drops a little on its way: about a block after thirty. */
     private static final double DROP = 0.004;
+    /** How much more a Cannonball falls. */
+    private static final int HEAVY = 6;
 
     private Source src;
     private Shot shot;
@@ -40,7 +41,6 @@ public class SpellBolt extends SpellEntity {
     private int bounces, pierces;
     private boolean returning, released, straight;
     private Entity prey;
-    private Vec3 lit;
     private final Set<Entity> hit = new HashSet<>();
 
     /** Last positions, for the ribbon drawn behind the bolt. */
@@ -80,7 +80,7 @@ public class SpellBolt extends SpellEntity {
             if (trail.size() > 12)
                 trail.removeLast();
             setPos(position().add(getDeltaMovement()));
-            setDeltaMovement(getDeltaMovement().add(0, -DROP, 0));
+            setDeltaMovement(getDeltaMovement().add(0, glyphs().contains(Glyph.SLAM) ? -DROP * (HEAVY + 1) : -DROP, 0));
             return;
         }
         boolean[] fine = {false};
@@ -105,8 +105,8 @@ public class SpellBolt extends SpellEntity {
             steer();
         else if (!straight)
             setDeltaMovement(getDeltaMovement().add(0, -DROP, 0));
-        if (charm == Reaction.SHOOTING_STAR)
-            light();
+        if (charm == Reaction.CANNONBALL)
+            setDeltaMovement(getDeltaMovement().add(0, -DROP * HEAVY, 0));
         if (isRemoved())
             return;
         fly();
@@ -172,20 +172,7 @@ public class SpellBolt extends SpellEntity {
             Entity last = hit.stream().filter(e -> e.distanceToSqr(at) < 9).findFirst().orElse(null);
             release(last != null ? src.on(last, at) : src.on((net.minecraft.world.entity.Entity) null, at).towards(getDeltaMovement().normalize()));
         }
-        if (charm == Reaction.SHOOTING_STAR)
-            light();
         discard();
-    }
-
-    /** A Shooting Star leaves lights behind, one every five blocks. */
-    private void light() {
-        if (lit != null && lit.distanceToSqr(position()) < 25)
-            return;
-        BlockPos p = blockPosition();
-        if (level().getBlockState(p).isAir() && Effects.mayChange(Strike.context(src, shot, position(), getDeltaMovement(), 1, Strike.Reach.PRECISE), p)) {
-            level().setBlockAndUpdate(p, Gyromancy.MOTE_LIGHT.get().defaultBlockState());
-            lit = position();
-        }
     }
 
     private void flyBack() {

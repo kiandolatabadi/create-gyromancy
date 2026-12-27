@@ -29,6 +29,10 @@ public class StandingStoneBlock extends Block implements EntityBlock {
         if (!level.isClientSide) {
             Reaction r = reaction(pos);
             player.displayClientMessage(Component.translatable("gyromancy.stone.hint", r.first.title().withColor(r.first.lightColor()), r.second.title().withColor(r.second.lightColor())), true);
+            if (player instanceof net.minecraft.server.level.ServerPlayer reader) {
+                dev.gyromancy.glyph.Unlocks.award(reader, "stone");
+                dev.gyromancy.glyph.Journal.learn(reader, java.util.List.of(r.known()));
+            }
             level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.BLOCKS, 1, 0.7F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

@@ -164,6 +164,17 @@ public class ZoneRenderer extends EntityRenderer<SpellZone> {
             Glow.sprite(Glow.add(buffers, Glow.GLOW), pose, orb, camera, 0.75F, color, 0.75F * alpha);
             Glow.sprite(Glow.ink(buffers, Glow.GLOW), pose, orb, camera, 0.32F, second, alpha);
             Glow.sprite(Glow.add(buffers, Glow.GLOW), pose, orb, camera, 0.28F, 0xFFFFFF, alpha);
+            Glyph inside = zone.glyphs().size() == 1 ? zone.glyphs().getFirst() : null;
+            if (inside == Glyph.BREAK || inside == Glyph.FROST || inside == Glyph.GROW) {
+                // Saws, snowflakes or leaves: each ring turns its own.
+                pose.pushPose();
+                pose.translate(orb.x, inside == Glyph.FROST ? 0.06 : orb.y, orb.z);
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.mulPose(Axis.ZP.rotationDegrees((zone.tickCount + partial) * (inside == Glyph.BREAK ? 46 : 6) * turn));
+                Glow.square(Glow.ink(buffers, inside == Glyph.BREAK ? Glow.STAR : Glow.HEX), pose, inside == Glyph.BREAK ? 0.8F : 1.1F, second, 0.85F * alpha);
+                Glow.square(Glow.add(buffers, inside == Glyph.BREAK ? Glow.STAR : Glow.HEX), pose, inside == Glyph.BREAK ? 0.95F : 1.2F, color, 0.8F * alpha);
+                pose.popPose();
+            }
             if (!zone.glyphs().isEmpty()) {
                 pose.pushPose();
                 pose.translate(orb.x, orb.y + 0.5, orb.z);

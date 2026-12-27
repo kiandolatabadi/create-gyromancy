@@ -36,7 +36,23 @@ public final class Spells {
 
     public static void fire(Source src, Spell spell) {
         switch (spell) {
-            case Together t -> t.spells().forEach(s -> fire(src, s));
+            case Together t -> {
+                // Spells of a group that share their aim touch the very same thing, even when the first one changes it.
+                Shot lead = null;
+                Aim aim = null;
+                for (Spell one : t.spells()) {
+                    if (one instanceof Shot s && s.shape() == Glyph.TOUCH && s.legend() == null) {
+                        if (lead == null || !s.sharesAim(lead)) {
+                            lead = s;
+                            aim = aim(src, s);
+                        }
+                        if (aim != null)
+                            strike(src, s, aim);
+                    } else
+                        fire(src, one);
+                }
+            }
+            case Shot s when s.legend() != null -> Legends.call(src, s, s.legend());
             case Shot s -> {
                 for (int c = 0; c < s.copies(); c++)
                     launch(src, s, s.shape() == Glyph.ORBIT ? 0 : (c - (s.copies() - 1) / 2F) * 9, c);
@@ -47,6 +63,8 @@ public final class Spells {
     /** Whether there is anything to aim at. A spell that would go nowhere isn't cast, and costs nothing. */
     public static boolean hasAim(Source src, Spell spell) {
         Shot s = spell.first();
+        if (s.legend() != null)
+            return Legends.hasAim(src, s.legend());
         if (s.target() == Glyph.CLOSEST)
             return Targets.closest(src, s, s.isProjectile() ? SHOT_NEAR : s.shape() == Glyph.TOUCH ? NEAR : 16) != null;
         if (s.target() == Glyph.TOUCH && s.shape() == Glyph.ORBIT)
@@ -159,14 +177,18 @@ public final class Spells {
 
     /** One thing: what is looked at, Self, or the closest one. */
     private static void touch(Source src, Shot s) {
-        Aim aim = switch (s.target()) {
+        Aim aim = aim(src, s);
+        if (aim != null)
+            strike(src, s, aim);
+    }
+
+    @Nullable
+    private static Aim aim(Source src, Shot s) {
+        return switch (s.target()) {
             case SELF -> src.self() != null ? new Aim(src.heart(), src.self(), null) : src.spot() != null ? new Aim(src.pos(), null, src.spot()) : near(src);
             case CLOSEST -> Targets.closest(src, s, NEAR);
             default -> look(src, s, HAND);
         };
-        if (aim == null)
-            return;
-        strike(src, s, aim);
     }
 
     private static void strike(Source src, Shot s, Aim aim) {
@@ -207,7 +229,7 @@ public final class Spells {
         List<Glyph> glyphs = s.effects().isEmpty() ? s.allEffects() : s.effects();
         int color = Strike.color(glyphs), second = Strike.second(glyphs), bounces = 3 * s.shaped(Glyph.BOUNCE), through = s.shaped(Glyph.STRONGER);
         float range = src.seesFar() ? (float) SIGHT : BLIND_BEAM * src.gifts().swift();
-        if (charm == Reaction.PORTAL || charm == Reaction.UPDRAFT) {
+        if (charm == Reaction.PORTAL || charm == Reaction.UPDRAFT || charm == Reaction.ICE_BRIDGE) {
             Vec3 end = wall(src, src.eyes(), src.dir(), range).point();
             Charms.stretch(charm, src, s, end, wide);
             return;

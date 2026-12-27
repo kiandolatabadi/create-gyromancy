@@ -9,16 +9,25 @@ Create: Gyromancy is an addon for [Create](https://modrinth.com/mod/create) on M
 
 | | |
 |---|---|
-| ![Zenith: lightning from the sky](docs/n-zenith.jpg) | ![Meteor](docs/n-meteor.jpg) |
+| ![Zenith: lightning from the sky](docs/n-zenith.jpg) | ![Skyfall, one of the 13 Legends](docs/n-skyfall.jpg) |
 | ![Firewave](docs/n-burst.jpg) | ![Dome](docs/n-dome.jpg) |
 
 ## Write spells like sentences
 
 First where, then what. *Touch, Flame* burns what you look at. *Touch, Bolt, Flame* throws it. *Touch, Area, Area, Stronger, Storm* calls lightning onto the hill you are looking at.
 
-You trace glyphs in the air above a singing stand, then cast by drawing a circle with the mouse. 41 pairs of glyphs fuse into something new, and triggers carry one spell inside another.
+You trace glyphs in the air above a singing stand, then cast by drawing a circle with the mouse. A projectile can take an effect into itself: 18 infused spells, from the Hookshot to the Saw Ring. Triggers carry one spell inside another, and Pair and Trio do two or three things at once.
 
 ![A bolt bursts into a ring of fire](docs/blast.gif)
+
+## Earn the Legends
+
+Thirteen spells that change the day: call a meteor, ride a dragon, stop time, open the great wheel above the clouds. Each one asks for a feat first, then for three words you have to guess. The grimoire helps with riddles.
+
+| | |
+|---|---|
+| ![Tempest](docs/n-tempest.jpg) | ![The Great Wheel](docs/n-greatwheel.jpg) |
+| ![The crater of Skyfall](docs/n-crater.jpg) | ![Black Hole](docs/n-blackhole.jpg) |
 
 ## Find the hidden currents
 
@@ -50,11 +59,11 @@ Set runes on a wheel, spin it, and a rune reader casts one spell per turn. Seal 
 
 | You want | Do this |
 |---|---|
-| Only the mod | Put [Create 6.0.10](https://modrinth.com/mod/create) and `gyromancy-1.1.0.jar` in the `mods` folder of a NeoForge 1.21.1 game |
-| The modpack | Import the `.mrpack` in Prism Launcher or the Modrinth app. It downloads Create, Aeronautics, JEI and the rest by itself, and holds the map |
+| Only the mod | Put [Create 6.0.10](https://modrinth.com/mod/create) and `gyromancy-1.3.0.jar` in the `mods` folder of a NeoForge 1.21.1 game |
+| The modpack | Import the `.mrpack` in Prism Launcher. It downloads its 62 other mods by itself (Create, Aeronautics, Terralith, FTB Quests and more), and holds the quests and the map |
 | Only the map | Unzip it into the `saves` folder of a game that has both mods. Its signs are in French |
 
-JEI is optional. The mod has been played in singleplayer; it has not been tested on a server yet.
+JEI is optional. The mod has been played in singleplayer; it has not been tested on a server yet. To share discoveries between players, set `share_discoveries` in `config/gyromancy-common.toml` on the server.
 
 ## Build it yourself
 

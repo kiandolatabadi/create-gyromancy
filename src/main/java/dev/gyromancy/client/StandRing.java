@@ -131,7 +131,7 @@ final class StandRing {
     }
 
     private static boolean fuses(Glyph a, Glyph b) {
-        return b.isEffect() && (a.isEffect() || a.kind == Glyph.Kind.PROJECTILE) && Reaction.of(a, b) != null;
+        return b.isEffect() && a.kind == Glyph.Kind.PROJECTILE && Reaction.of(a, b) != null;
     }
 
     static String price(Glyph g) {

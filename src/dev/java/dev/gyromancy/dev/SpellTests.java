@@ -100,7 +100,7 @@ public final class SpellTests {
 
     @GameTest(template = "platform")
     public static void mistakesAreFree(GameTestHelper test) {
-        for (String ring : List.of("flame bolt touch", "touch", "touch bolt grow", "touch bolt flame impact", "touch area bolt flame", "touch flame push grow", "touch burst")) {
+        for (String ring : List.of("flame bolt touch", "touch", "touch bolt grow", "touch bolt flame impact", "touch area bolt flame", "touch flame push", "touch flame push grow", "touch burst")) {
             ServerPlayer player = caster(test, WandParts.FIRST, true, ring, AHEAD);
             test.assertFalse(CastHandler.cast(player, true), ring + " shouldn't cast");
             test.assertValueEqual(WandItem.charge(player.getMainHandItem()), 300, "charge after " + ring);
@@ -129,7 +129,7 @@ public final class SpellTests {
         for (int y = 1; y < 4; y++)
             for (int z = 3; z < 8; z++)
                 test.setBlock(6, y + 1, z, Blocks.STONE);
-        cast(test, false, "touch area gather break", new Vec3(6, 3.5, 5.5));
+        cast(test, false, "pair touch area break gather", new Vec3(6, 3.5, 5.5));
         test.succeedWhen(() -> {
             test.assertBlockPresent(Blocks.AIR, new BlockPos(6, 3, 5));
             test.assertBlockPresent(Blocks.AIR, new BlockPos(6, 3, 4));
@@ -432,7 +432,7 @@ public final class SpellTests {
         List<String> rings = new ArrayList<>();
         for (Reaction r : Reaction.values()) {
             int before = rings.size();
-            for (String f : r.isCharm() ? new String[] {"TOUCH", "SELF", "CLOSEST"} : FORMS)
+            for (String f : new String[] {"TOUCH", "SELF", "CLOSEST"})
                 add(rings, f + " " + r.first.name() + " " + r.second.name());
             test.assertTrue(rings.size() > before, r + " can't be written");
         }

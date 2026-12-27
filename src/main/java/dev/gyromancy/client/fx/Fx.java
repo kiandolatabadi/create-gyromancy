@@ -213,6 +213,7 @@ public final class Fx {
                 Glow.square(Glow.add(buffers, Glow.SHOCK), pose, d.size() * 3 * Glow.ease(t), d.second(), 1 - t);
                 MagicCircle.draw(pose, buffers, d.size() * (1.05F + t * 0.4F), d.color(), d.second(), fade, turn * time * 12, d.glyphs(), 1);
             }
+            case BLADE -> blade(pose, buffers, eye, time);
             case BLINK -> {
                 float h = d.size() * 1.15F, thin = 0.55F * (1 - Glow.ease(t)) + 0.05F;
                 Glow.ribbon(Glow.add(buffers, Glow.LINE), pose, new Vec3(0, -0.2, 0), new Vec3(0, h + t * 2, 0), eye, thin, thin * 0.6F, d.color(), 0.9F * (1 - t), 0.4F * (1 - t), 0, 1);
@@ -235,6 +236,22 @@ public final class Fx {
                 }
             }
         }
+    }
+
+    /** A sword falls from the sky and stays in the ground for a moment. */
+    private void blade(PoseStack pose, MultiBufferSource buffers, Vec3 eye, float time) {
+        Vec3 way = d.b().subtract(d.a());
+        float fallen = Math.min(1, time / 7), left = Mth.clamp((d.ticks() - time) / 8, 0, 1);
+        Vec3 tip = way.scale(fallen * fallen);
+        if (fallen < 1)
+            Glow.ribbon(Glow.add(buffers, Glow.LINE), pose, tip.add(way.normalize().scale(-6)), tip, eye, 0.05F, 0.5F, d.color(), 0, 0.9F, 0, 1);
+        else
+            Glow.ribbon(Glow.add(buffers, Glow.LINE), pose, tip, tip.add(0, 5 * left, 0), eye, 0.35F * left, 0.05F, d.color(), 0.7F * left, 0, 0, 1);
+        pose.pushPose();
+        pose.translate(tip.x, tip.y + 0.9, tip.z);
+        pose.mulPose(Axis.YP.rotationDegrees(seed % 360));
+        LegendRenderer.sword(pose, buffers, 2.4F * left);
+        pose.popPose();
     }
 
     private void beam(PoseStack pose, MultiBufferSource buffers, Vec3 eye, Quaternionf camera, float time, float t) {
